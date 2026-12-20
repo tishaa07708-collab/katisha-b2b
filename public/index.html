@@ -1,0 +1,430 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katisha | Global Double-Blind B2B Marketplace</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; padding: 0; }
+        body { background: #0f172a; color: #f8fafc; padding: 20px; }
+        header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: #1e293b; padding: 15px 25px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 18px; gap: 10px; }
+        .logo { font-size: 24px; font-weight: bold; color: #38bdf8; letter-spacing: 1px; }
+        .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pill-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #38bdf8; background: #0f172a; color: #38bdf8; cursor: pointer; font-weight: bold; font-size: 13px; width: auto; margin: 0; }
+        .pill-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .metric-card { background: linear-gradient(135deg, #1e293b, #0f172a); padding: 14px 18px; border-radius: 10px; border: 1px solid #334155; border-top: 3px solid #38bdf8; }
+        .metric-label { font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+        .metric-val { font-size: 20px; font-weight: bold; color: #f8fafc; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+        .tab-btn { flex: 1; min-width: 150px; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; font-weight: bold; cursor: pointer; font-size: 14px; }
+        .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+        .section { display: none; }
+        .section.active { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .card { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; }
+        h2 { font-size: 17px; margin-bottom: 15px; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+        input, select, button { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
+        button { background: #0284c7; border: none; font-weight: bold; cursor: pointer; }
+        button:hover { background: #0369a1; }
+        .btn-action { background: #10b981; margin-bottom: 6px; text-align: left; }
+        .lot-item { display: flex; gap: 12px; align-items: center; background: #0f172a; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #38bdf8; }
+        .lot-img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #334155; background: #1e293b; }
+        .chat-box { height: 150px; overflow-y: auto; background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; border: 1px solid #334155; }
+        .msg { padding: 6px 10px; background: #1e293b; border-radius: 6px; margin-bottom: 6px; border-left: 3px solid #10b981; }
+        .status-bar { background: #064e3b; color: #a7f3d0; padding: 10px; border-radius: 8px; margin-bottom: 15px; display: none; font-size: 14px; }
+        .stat-box { display: flex; justify-content: space-between; background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #334155; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <div class="logo">KATISHA <span style="font-size:13px; color:#94a3b8;">GLOBAL B2B</span></div>
+        <small id="subtitle" style="color:#94a3b8;">Autonomous Double-Blind Dead-Stock Liquidation Marketplace</small>
+    </div>
+    <div class="controls">
+        <button class="pill-btn active" id="langEn" onclick="setLang('en')">English</button>
+        <button class="pill-btn" id="langBn" onclick="setLang('bn')">বাংলা</button>
+        <button class="pill-btn active" id="currUsd" onclick="setCurr('USD')">$ USD</button>
+        <button class="pill-btn" id="currBdt" onclick="setCurr('BDT')">৳ BDT</button>
+    </div>
+</header>
+
+<div class="metrics">
+    <div class="metric-card">
+        <div class="metric-label" id="mLabel1">Active Stock Lots</div>
+        <div class="metric-val" id="mActiveLots">0</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-label" id="mLabel2">Total Inventory Value</div>
+        <div class="metric-val" id="mStockVal">$0.00</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-label" id="mLabel3">Escrow Deal Volume</div>
+        <div class="metric-val" id="mEscrowVol">$0.00</div>
+    </div>
+    <div class="metric-card" style="border-top-color:#10b981;">
+        <div class="metric-label" id="mLabel4">Platform Revenue (10% Fee)</div>
+        <div class="metric-val" style="color:#10b981;" id="mComm">$0.00</div>
+    </div>
+</div>
+
+<div id="alertBox" class="status-bar"></div>
+
+<div class="tabs">
+    <button class="tab-btn active" id="tabBuyerBtn" onclick="switchTab('buyer')">🛒 Buyer Marketplace</button>
+    <button class="tab-btn" id="tabSupplierBtn" onclick="switchTab('supplier')">🏭 Supplier Portal</button>
+    <button class="tab-btn" id="tabAdminBtn" onclick="switchTab('admin')">🛡️ Admin Deal Desk</button>
+</div>
+
+<div id="sec-buyer" class="section active">
+    <div class="card">
+        <h2 id="bMarketTitle">1. Live Stock-Lot Marketplace (Masked Identity)</h2>
+        <button style="background:#334155;" onclick="loadLots()" id="btnRefresh">Refresh Marketplace</button>
+        <div id="lotsContainer">Loading...</div>
+    </div>
+
+    <div class="card">
+        <h2 id="bChatTitle">2. Button-Only Negotiation Chat (Zero Contact Leak)</h2>
+        <p id="bChatDesc" style="font-size:12px; color:#94a3b8; margin-bottom:8px;">Free typing and phone numbers are blocked to protect commissions. Click an action button:</p>
+        <div class="chat-box" id="chatBox"></div>
+        <button class="btn-action" id="chatBtn1" onclick="sendButton('Request Sample Lot')">📦 Request Sample Lot</button>
+        <button class="btn-action" id="chatBtn2" onclick="sendButton('Accept Listed Price')">✅ Accept Listed Price</button>
+        <button class="btn-action" id="chatBtn3" onclick="sendButton('Request 5% Bulk Discount')">💰 Request 5% Bulk Discount</button>
+        <button class="btn-action" id="chatBtn4" onclick="sendButton('Confirm Escrow Order')">🔒 Confirm Escrow Order</button>
+    </div>
+
+    <div class="card">
+        <h2 id="bOrderTitle">3. Confirm Order & Escrow Payment</h2>
+        <input type="number" id="orderLotId" placeholder="Enter Lot ID (e.g. 1)">
+        <input type="number" id="orderQty" placeholder="Order Quantity (Units)">
+        <input type="number" id="orderUnitPrice" placeholder="Unit Price ($ USD)">
+        <button onclick="placeOrder()" id="btnPlaceOrder">Confirm Order & Split Invoice</button>
+        <div id="invoiceResult" style="font-size:13px; color:#a7f3d0; margin-bottom:10px;"></div>
+    </div>
+</div>
+
+<div id="sec-supplier" class="section">
+    <div class="card">
+        <h2 id="sAuthTitle">1. Supplier / Factory Account</h2>
+        <input type="text" id="regName" placeholder="Your Name or Factory Name">
+        <input type="email" id="regEmail" placeholder="Email Address">
+        <input type="password" id="regPass" placeholder="Password">
+        <select id="regRole">
+            <option value="supplier">Supplier (Dead-Stock Seller)</option>
+            <option value="buyer">Buyer (Wholesale Buyer)</option>
+        </select>
+        <button onclick="registerUser()" id="btnReg">Create New Account</button>
+        <button style="background:#475569;" onclick="loginUser()" id="btnLogin">Login</button>
+        <p id="userStatus" style="font-size:13px; color:#38bdf8; margin-top:5px;">Status: Not Logged In</p>
+    </div>
+
+    <div class="card">
+        <h2 id="sUploadTitle">2. Upload Dead-Stock Lot (With Photo)</h2>
+        <input type="text" id="lotTitle" placeholder="Product Title (e.g. 5000 Cotton T-Shirts)">
+        <input type="text" id="lotCat" placeholder="Category (e.g. Apparel / RMG)">
+        <input type="number" id="lotQty" placeholder="Total Quantity (Pieces)">
+        <input type="number" id="lotPrice" placeholder="Price Per Unit ($ USD)">
+        <select id="lotCond">
+            <option value="deadstock">Dead-Stock</option>
+            <option value="excess">Excess Inventory</option>
+            <option value="surplus">Factory Surplus</option>
+        </select>
+        <label style="font-size:12px; color:#94a3b8; display:block; margin-bottom:4px;">Product Photo (Optional):</label>
+        <input type="file" id="lotImage" accept="image/*">
+        <button onclick="uploadLot()" id="btnUpload">Publish Stock Lot Live</button>
+    </div>
+</div>
+
+<div id="sec-admin" class="section">
+    <div class="card">
+        <h2 id="aDeskTitle">1. Admin Deal Desk & Split Invoice (VAT)</h2>
+        <button style="background:#334155;" onclick="loadAdminOrders()" id="btnAdminRefresh">Refresh Orders & Commissions</button>
+        <button style="background:#059669;" onclick="downloadBackup()" id="btnBackup">💾 Export Full Database Backup (JSON)</button>
+        <div id="adminOrdersList">Loading...</div>
+    </div>
+
+    <div class="card">
+        <h2 id="aGpsTitle">2. Blind Shipping Label & GPS Pin-Drop</h2>
+        <input type="number" id="gpsOrderId" placeholder="Order ID (e.g. 1)">
+        <input type="text" id="gpsLat" placeholder="Latitude (e.g. 23.4607)">
+        <input type="text" id="gpsLng" placeholder="Longitude (e.g. 91.1809)">
+        <button onclick="updateGPS()" id="btnGps">📍 Lock GPS Pin-Drop & Ship</button>
+        <button style="background:#8b5cf6;" onclick="downloadBlindLabel()" id="btnPdf">📄 Download Blind Shipping Label (PDF)</button>
+    </div>
+</div>
+
+<script>
+    const socket = io();
+    let currentUser = null;
+    let lastOrderId = 1;
+    let currentLang = 'en';
+    let currentCurr = 'USD';
+    const USD_TO_BDT = 120;
+
+    const i18n = {
+        en: {
+            subtitle: 'Autonomous Double-Blind Dead-Stock Liquidation Marketplace',
+            m1: 'Active Stock Lots', m2: 'Total Inventory Value', m3: 'Escrow Deal Volume', m4: 'Platform Revenue (10% Fee)',
+            tabBuyer: '🛒 Buyer Marketplace', tabSupplier: '🏭 Supplier Portal', tabAdmin: '🛡️ Admin Deal Desk',
+            bMarketTitle: '1. Live Stock-Lot Marketplace (Masked Identity)', btnRefresh: 'Refresh Marketplace',
+            bChatTitle: '2. Button-Only Negotiation Chat (Zero Contact Leak)',
+            bChatDesc: 'Free typing and phone numbers are blocked to protect commissions. Click an action button:',
+            chatBtn1: '📦 Request Sample Lot', chatBtn2: '✅ Accept Listed Price',
+            chatBtn3: '💰 Request 5% Bulk Discount', chatBtn4: '🔒 Confirm Escrow Order',
+            bOrderTitle: '3. Confirm Order & Escrow Payment', btnPlaceOrder: 'Confirm Order & Split Invoice',
+            sAuthTitle: '1. Supplier / Factory Account', btnReg: 'Create New Account', btnLogin: 'Login',
+            sUploadTitle: '2. Upload Dead-Stock Lot (With Photo)', btnUpload: 'Publish Stock Lot Live',
+            aDeskTitle: '1. Admin Deal Desk & Split Invoice (VAT)', btnAdminRefresh: 'Refresh Orders & Commissions',
+            btnBackup: '💾 Export Full Database Backup (JSON)',
+            aGpsTitle: '2. Blind Shipping Label & GPS Pin-Drop', btnGps: '📍 Lock GPS Pin-Drop & Ship',
+            btnPdf: '📄 Download Blind Shipping Label (PDF)', masked: 'Identity Masked', qty: 'Qty', unit: 'unit'
+        },
+        bn: {
+            subtitle: 'ডাবল-ব্লাইন্ড ডেড-স্টক ও স্টক-লট লিকুইডেশন মার্কেটপ্লেস',
+            m1: 'সক্রিয় স্টক লট', m2: 'মোট পণ্যের বাজারমূল্য', m3: 'মোট এসক্রো লেনদেন', m4: 'প্ল্যাটফর্ম কমিশন আয় (১০%)',
+            tabBuyer: '🛒 বায়ার মার্কেটপ্লেস (Buyer)', tabSupplier: '🏭 সাপ্লায়ার পোর্টাল (Supplier)', tabAdmin: '🛡️ অ্যাডমিন ডিল ডেস্ক (Admin)',
+            bMarketTitle: '১. লাইভ স্টক-লট মার্কেটপ্লেস (পরিচয় গোপন)', btnRefresh: 'তালিকা রিফ্রেশ করুন',
+            bChatTitle: '২. নিরাপদ বাটন-অনলি চ্যাট (ফোন নম্বর ব্লকড)',
+            bChatDesc: 'কমিশন সুরক্ষার জন্য সরাসরি ফোন নম্বর বা লিংক পাঠানো বন্ধ। নিচের বাটনে চাপুন:',
+            chatBtn1: '📦 স্যাম্পল লট চাই (Request Sample)', chatBtn2: '✅ নির্ধারিত দামে রাজি (Accept Price)',
+            chatBtn3: '💰 ৫% পাইকারি ছাড় চাই (5% Discount)', chatBtn4: '🔒 এসক্রো অর্ডার কনফার্ম (Confirm Order)',
+            bOrderTitle: '৩. অর্ডার কনফার্ম ও পেমেন্ট (Escrow)', btnPlaceOrder: 'অর্ডার কনফার্ম করুন',
+            sAuthTitle: '১. সাপ্লায়ার / কারখানা অ্যাকাউন্ট', btnReg: 'নতুন অ্যাকাউন্ট খুলুন', btnLogin: 'লগইন করুন',
+            sUploadTitle: '২. ছবিসহ অবিক্রিত স্টক-লট আপলোড', btnUpload: 'পণ্য মার্কেটপ্লেসে যুক্ত করুন',
+            aDeskTitle: '১. অ্যাডমিন ডিল ডেস্ক ও স্প্লিট ইনভয়েস (VAT)', btnAdminRefresh: 'সব অর্ডার ও কমিশন দেখুন',
+            btnBackup: '💾 সম্পূর্ণ ডাটাবেজ ব্যাকআপ ডাউনলোড (JSON)',
+            aGpsTitle: '২. ব্লাইন্ড শিপিং লেবেল ও GPS পিন-ড্রপ', btnGps: '📍 GPS পিন-ড্রপ লক ও শিপমেন্ট চালু',
+            btnPdf: '📄 ব্লাইন্ড শিপিং লেবেল (PDF) ডাউনলোড', masked: 'গোপন পরিচয়', qty: 'পরিমাণ', unit: 'পিস'
+        }
+    };
+
+    function formatMoney(usdAmount) {
+        const val = Number(usdAmount) || 0;
+        if (currentCurr === 'BDT') return '৳' + (val * USD_TO_BDT).toLocaleString('en-BD');
+        return '$' + val.toFixed(2);
+    }
+
+    function setLang(lang) {
+        currentLang = lang;
+        setCurr(lang === 'en' ? 'USD' : 'BDT');
+        document.getElementById('langEn').classList.toggle('active', lang === 'en');
+        document.getElementById('langBn').classList.toggle('active', lang === 'bn');
+        const t = i18n[lang];
+        document.getElementById('subtitle').innerText = t.subtitle;
+        document.getElementById('mLabel1').innerText = t.m1;
+        document.getElementById('mLabel2').innerText = t.m2;
+        document.getElementById('mLabel3').innerText = t.m3;
+        document.getElementById('mLabel4').innerText = t.m4;
+        document.getElementById('tabBuyerBtn').innerText = t.tabBuyer;
+        document.getElementById('tabSupplierBtn').innerText = t.tabSupplier;
+        document.getElementById('tabAdminBtn').innerText = t.tabAdmin;
+        document.getElementById('bMarketTitle').innerText = t.bMarketTitle;
+        document.getElementById('btnRefresh').innerText = t.btnRefresh;
+        document.getElementById('bChatTitle').innerText = t.bChatTitle;
+        document.getElementById('bChatDesc').innerText = t.bChatDesc;
+        document.getElementById('chatBtn1').innerText = t.chatBtn1;
+        document.getElementById('chatBtn2').innerText = t.chatBtn2;
+        document.getElementById('chatBtn3').innerText = t.chatBtn3;
+        document.getElementById('chatBtn4').innerText = t.chatBtn4;
+        document.getElementById('bOrderTitle').innerText = t.bOrderTitle;
+        document.getElementById('btnPlaceOrder').innerText = t.btnPlaceOrder;
+        document.getElementById('sAuthTitle').innerText = t.sAuthTitle;
+        document.getElementById('btnReg').innerText = t.btnReg;
+        document.getElementById('btnLogin').innerText = t.btnLogin;
+        document.getElementById('sUploadTitle').innerText = t.sUploadTitle;
+        document.getElementById('btnUpload').innerText = t.btnUpload;
+        document.getElementById('aDeskTitle').innerText = t.aDeskTitle;
+        document.getElementById('btnAdminRefresh').innerText = t.btnAdminRefresh;
+        document.getElementById('btnBackup').innerText = t.btnBackup;
+        document.getElementById('aGpsTitle').innerText = t.aGpsTitle;
+        document.getElementById('btnGps').innerText = t.btnGps;
+        document.getElementById('btnPdf').innerText = t.btnPdf;
+        loadLots();
+        loadStats();
+    }
+
+    function setCurr(curr) {
+        currentCurr = curr;
+        document.getElementById('currUsd').classList.toggle('active', curr === 'USD');
+        document.getElementById('currBdt').classList.toggle('active', curr === 'BDT');
+        loadLots();
+        loadStats();
+    }
+
+    function switchTab(tab) {
+        ['buyer', 'supplier', 'admin'].forEach(function(t) {
+            document.getElementById('sec-' + t).classList.toggle('active', t === tab);
+            document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn').classList.toggle('active', t === tab);
+        });
+        if (tab === 'admin') loadAdminOrders();
+    }
+
+    function showAlert(msg) {
+        const box = document.getElementById('alertBox');
+        box.innerText = msg;
+        box.style.display = 'block';
+        setTimeout(function() { box.style.display = 'none'; }, 4000);
+    }
+
+    async function loadStats() {
+        const res = await fetch('/api/stats');
+        const s = await res.json();
+        document.getElementById('mActiveLots').innerText = s.activeLots || 0;
+        document.getElementById('mStockVal').innerText = formatMoney(s.totalStockValue);
+        document.getElementById('mEscrowVol').innerText = formatMoney(s.escrowVolume);
+        document.getElementById('mComm').innerText = formatMoney(s.totalCommission);
+    }
+
+    async function registerUser() {
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPass').value,
+                role: document.getElementById('regRole').value
+            })
+        });
+        const data = await res.json();
+        showAlert(data.message || data.error);
+    }
+
+    async function loginUser() {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPass').value
+            })
+        });
+        const data = await res.json();
+        if (data.user) {
+            currentUser = data.user;
+            document.getElementById('userStatus').innerText = 'Logged in: ' + currentUser.name + ' (' + currentUser.role.toUpperCase() + ')';
+            socket.emit('join_lot', 1);
+            showAlert('Login successful!');
+        } else {
+            showAlert(data.error);
+        }
+    }
+
+    async function uploadLot() {
+        if (!currentUser) return showAlert('Please login as Supplier first!');
+        const formData = new FormData();
+        formData.append('user_id', currentUser.id);
+        formData.append('title', document.getElementById('lotTitle').value);
+        formData.append('category', document.getElementById('lotCat').value);
+        formData.append('total_quantity', document.getElementById('lotQty').value);
+        formData.append('price_per_unit', document.getElementById('lotPrice').value);
+        formData.append('stock_condition', document.getElementById('lotCond').value);
+        const fileInput = document.getElementById('lotImage');
+        if (fileInput.files[0]) formData.append('productImage', fileInput.files[0]);
+
+        const res = await fetch('/api/products', { method: 'POST', body: formData });
+        const data = await res.json();
+        showAlert(data.message || data.error);
+        loadLots();
+        loadStats();
+    }
+
+    async function loadLots() {
+        const res = await fetch('/api/products');
+        const lots = await res.json();
+        const container = document.getElementById('lotsContainer');
+        const t = i18n[currentLang];
+        const placeholderImg = 'https://placehold.co';
+        if (lots.length) {
+            container.innerHTML = lots.map(function(l) {
+                const imgSrc = l.image_url ? l.image_url : placeholderImg;
+                return '<div class="lot-item"><img class="lot-img" src="' + imgSrc + '"><div><strong>#' + l.lot_id + ' - ' + l.title + '</strong><br>' +
+                       '<small>Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small></div></div>';
+            }).join('');
+        } else {
+            container.innerHTML = '<p style="font-size:13px; color:#94a3b8;">No stock lots yet. Upload from Supplier Portal.</p>';
+        }
+    }
+
+    function sendButton(action) {
+        socket.emit('send_button_action', {
+            lot_id: 1,
+            sender_id: currentUser ? currentUser.id : 1,
+            receiver_id: 2,
+            action: action
+        });
+    }
+
+    socket.on('receive_action', function(data) {
+        const chatBox = document.getElementById('chatBox');
+        chatBox.innerHTML += '<div class="msg"><strong>User #' + data.sender_id + ':</strong> ' + data.action + ' <small style="color:#94a3b8;">(' + data.time + ')</small></div>';
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+
+    async function placeOrder() {
+        const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                lot_id: document.getElementById('orderLotId').value,
+                buyer_id: currentUser ? currentUser.id : 1,
+                quantity: document.getElementById('orderQty').value,
+                price_per_unit: document.getElementById('orderUnitPrice').value
+            })
+        });
+        const data = await res.json();
+        if (data.invoice) {
+            lastOrderId = data.orderId;
+            document.getElementById('invoiceResult').innerHTML =
+                'Order #' + data.orderId + ' Confirmed!<br>' +
+                'Total: ' + formatMoney(data.invoice.totalAmount) + ' | Fee (10%): ' + formatMoney(data.invoice.platformFee) +
+                ' | VAT (5%): ' + formatMoney(data.invoice.vatAmount) + ' | Payout: ' + formatMoney(data.invoice.supplierPayout);
+            loadStats();
+        }
+        showAlert(data.message || data.error);
+    }
+
+    async function loadAdminOrders() {
+        const res = await fetch('/api/orders');
+        const orders = await res.json();
+        const container = document.getElementById('adminOrdersList');
+        container.innerHTML = orders.length ? orders.map(function(o) {
+            return '<div class="stat-box"><div><strong>Order #' + o.order_id + '</strong> (Lot #' + o.lot_id + ')<br>' +
+                   '<small>Total: ' + formatMoney(o.total_amount) + ' | Fee: ' + formatMoney(o.platform_fee) + ' | VAT: ' + formatMoney(o.vat_amount) + '</small><br>' +
+                   '<small style="color:#38bdf8;">GPS: ' + (o.current_lat ? o.current_lat + ', ' + o.current_lng : 'Pending') + '</small></div>' +
+                   '<span>' + o.status.toUpperCase() + '</span></div>';
+        }).join('') : '<p style="font-size:13px; color:#94a3b8;">No orders yet.</p>';
+    }
+
+    async function updateGPS() {
+        const orderId = document.getElementById('gpsOrderId').value || lastOrderId;
+        const res = await fetch('/api/orders/gps', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                orderId: orderId,
+                lat: document.getElementById('gpsLat').value || '23.4607',
+                lng: document.getElementById('gpsLng').value || '91.1809'
+            })
+        });
+        const data = await res.json();
+        showAlert(data.message || data.error);
+        loadAdminOrders();
+    }
+
+    function downloadBlindLabel() {
+        const id = document.getElementById('gpsOrderId').value || lastOrderId;
+        window.open('/api/shipping/label/' + id, '_blank');
+    }
+
+    function downloadBackup() {
+        window.open('/api/admin/backup', '_blank');
+    }
+
+    loadLots();
+    loadStats();
+</script>
+</body>
+</html>
