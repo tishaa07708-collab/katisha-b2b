@@ -50,7 +50,7 @@ async function initDatabase() {
   );
   await tempConn.end();
 
-  pool = mysql.createPool({
+  pool = mysql.createPool({ allowPublicKeyRetrieval: true, ssl: { rejectUnauthorized: false },
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     port: process.env.DB_PORT || 3306, password: process.env.DB_PASSWORD,
@@ -417,5 +417,6 @@ initDatabase()
   .catch((err) => {
     console.error("Database connection error:", err.message);
   });
+
 
 
