@@ -54,7 +54,7 @@ async function initDatabase() {
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     port: process.env.DB_PORT || 3306, password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
+    database: process.env.DB_NAME, allowPublicKeyRetrieval: true, ssl: { rejectUnauthorized: false },
     waitForConnections: true,
     connectionLimit: 10,
   });
@@ -417,4 +417,5 @@ initDatabase()
   .catch((err) => {
     console.error("Database connection error:", err.message);
   });
+
 
