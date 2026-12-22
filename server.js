@@ -86,9 +86,9 @@ async function initDatabase() {
       "category VARCHAR(100)," +
       "total_quantity INT NOT NULL," +
       "price_per_unit DECIMAL(10, 2) NOT NULL," +
-      'stock_condition ENUM("excess", "deadstock", "surplus") NOT NULL,' +
+      "stock_condition VARCHAR(50) NOT NULL," +
       "image_url VARCHAR(255) DEFAULT NULL," +
-      'status ENUM("available", "sold") DEFAULT "available",' +
+      "status VARCHAR(50) DEFAULT 'available'," +
       "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
       "FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id) ON DELETE CASCADE)",
   );
@@ -112,7 +112,7 @@ async function initDatabase() {
       "supplier_payout DECIMAL(10, 2) DEFAULT 0," +
       "current_lat VARCHAR(50)," +
       "current_lng VARCHAR(50)," +
-      'status ENUM("pending", "escrow_active", "shipped", "completed") DEFAULT "pending",' +
+      "status VARCHAR(50) DEFAULT 'pending'," +
       "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
       "FOREIGN KEY (lot_id) REFERENCES product_lots(lot_id)," +
       "FOREIGN KEY (buyer_id) REFERENCES users(user_id))",
@@ -124,7 +124,7 @@ async function initDatabase() {
       "lot_id INT," +
       "sender_id INT," +
       "receiver_id INT," +
-      'message_type ENUM("button_action", "system_alert") DEFAULT "button_action",' +
+      "message_type VARCHAR(50) DEFAULT 'button_action'," +
       "payload VARCHAR(255) NOT NULL," +
       "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
   );
