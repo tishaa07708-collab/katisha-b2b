@@ -135,7 +135,7 @@ async function initDatabase() {
 app.get("/api/stats", async (req, res) => {
   try {
     const [[lotStats]] = await pool.query(
-      'SELECT COUNT(*) AS activeLots, COALESCE(SUM(total_quantity * price_per_unit), 0) AS totalStockValue FROM product_lots WHERE status = "available"',
+      "SELECT COUNT(*) AS activeLots, COALESCE(SUM(total_quantity * price_per_unit), 0) AS totalStockValue FROM product_lots WHERE status = 'available'",
     );
     const [[orderStats]] = await pool.query(
       "SELECT COUNT(*) AS totalOrders, COALESCE(SUM(total_amount), 0) AS escrowVolume, COALESCE(SUM(platform_fee), 0) AS totalCommission FROM orders",
@@ -273,7 +273,7 @@ app.get("/api/products", async (req, res) => {
     const [lots] = await pool.query(
       "SELECT p.lot_id, p.title, p.category, p.total_quantity, p.price_per_unit, p.stock_condition, p.image_url, p.status, s.virtual_code " +
         "FROM product_lots p JOIN suppliers s ON p.supplier_id = s.supplier_id " +
-        'WHERE p.status = "available" ORDER BY p.created_at DESC',
+        "WHERE p.status = 'available' ORDER BY p.created_at DESC",
     );
     res.json(lots);
   } catch (err) {
