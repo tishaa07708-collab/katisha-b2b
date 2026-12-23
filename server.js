@@ -285,7 +285,7 @@ app.post("/api/orders", async (req, res) => {
   const { lot_id, buyer_id, quantity, price_per_unit } = req.body;
   const totalAmount = quantity * price_per_unit;
   const platformFee = +(totalAmount * 0.1).toFixed(2);
-  const vatAmount = +(totalAmount * 0.05).to++Fixed(2);
+  const vatAmount = +(totalAmount * 0.05).toFixed(2);
   const supplierPayout = +(totalAmount - platformFee - vatAmount).toFixed(2);
 
   try {
