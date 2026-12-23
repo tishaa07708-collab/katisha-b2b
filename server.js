@@ -290,7 +290,7 @@ app.post("/api/orders", async (req, res) => {
 
   try {
     const [result] = await pool.query(
-     "INSERT INTO orders (lot_id, buyer_id, quantity, total_amount, platform_fee, vat_amount, supplier_payout, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed')",
+     "INSERT INTO orders (lot_id, buyer_id, quantity, total_amount, platform_fee, vat_amount, supplier_payout, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed')", [
         lot_id,
         buyer_id,
         quantity,
