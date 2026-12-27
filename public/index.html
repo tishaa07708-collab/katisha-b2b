@@ -16,8 +16,8 @@
     <style>
         :root {
             --bg: #ffffff;
-            --canvas: #f2f6ff;
-            --grid: rgba(29, 78, 216, 0.05);
+            --canvas: #f3f6fb;
+            --grid: rgba(11, 31, 58, 0.04);
             --ink: #0b1f3a;
             --muted: #475569;
             --line: #cbd5e1;
@@ -35,50 +35,32 @@
         body {
             background-color: var(--canvas);
             background-image:
-                radial-gradient(circle at 6% 0%, rgba(29, 78, 216, 0.12), transparent 34%),
-                radial-gradient(circle at 94% 4%, rgba(5, 150, 105, 0.12), transparent 32%),
                 linear-gradient(to right, var(--grid) 1px, transparent 1px),
                 linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-            background-size: auto, auto, 30px 30px, 30px 30px;
+            background-size: 32px 32px;
             color: var(--ink);
             padding: 14px 18px;
             min-height: 100vh;
             width: 100%;
         }
-        .shell { width: 100%; max-width: 100%; margin: 0; }
+        .shell { width: 100%; margin: 0; }
         header {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 14px;
-            background: linear-gradient(90deg, #0b1f3a 0%, #1e3a8a 58%, #065f46 100%);
+            gap: 12px;
+            background: linear-gradient(90deg, #0b1f3a 0%, #1e3a8a 60%, #065f46 100%);
             color: #ffffff;
-            padding: 16px 22px;
-            border-radius: 10px;
+            padding: 15px 22px;
+            border-radius: 12px;
             margin-bottom: 14px;
-            box-shadow: 0 10px 26px rgba(11, 31, 58, 0.16);
+            box-shadow: 0 10px 24px rgba(11, 31, 58, 0.14);
         }
         .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .logo {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -0.2px;
-            color: #ffffff;
-        }
-        .demo-tag {
-            font-size: 11px;
-            font-weight: 700;
-            color: #052e16;
-            background: #6ee7b7;
-            padding: 3px 9px;
-            border-radius: 999px;
-            letter-spacing: 0.2px;
-        }
-        .subtitle { display: block; color: #dbeafe; font-size: 13px; margin-top: 3px; }
+        .logo { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; color: #ffffff; }
+        .demo-tag { font-size: 11px; font-weight: 700; color: #052e16; background: #6ee7b7; padding: 3px 9px; border-radius: 999px; }
+        .subtitle { display: block; color: #dbeafe; font-size: 13px; margin-top: 2px; }
         .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
         .pill-btn {
             width: auto;
@@ -91,25 +73,18 @@
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            transition: 0.14s ease;
         }
-        .pill-btn.active {
-            background: #34d399;
-            color: #052e16;
-            border-color: #34d399;
-        }
+        .pill-btn.active { background: #34d399; color: #052e16; border-color: #34d399; }
         .portal-nav {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
+            gap: 10px;
             margin-bottom: 14px;
         }
-        @media (max-width: 780px) {
-            .portal-nav { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 780px) { .portal-nav { grid-template-columns: 1fr; } }
         .portal-btn {
             margin: 0;
-            padding: 15px 18px;
+            padding: 13px 16px;
             border-radius: 10px;
             border: 1px solid var(--line);
             border-left: 5px solid var(--cobalt);
@@ -117,171 +92,111 @@
             color: var(--ink);
             text-align: left;
             cursor: pointer;
-            transition: 0.14s ease;
-            box-shadow: 0 4px 12px rgba(11, 31, 58, 0.05);
         }
         #navSupplier { border-left-color: var(--emerald); }
         #navAdmin { border-left-color: var(--violet); }
-        .portal-btn strong { display: block; font-size: 15px; margin-bottom: 3px; }
+        .portal-btn strong { display: block; font-size: 15px; margin-bottom: 2px; }
         .portal-btn small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
-        .portal-btn.active {
-            background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
-            color: #ffffff;
-            border-color: transparent;
-            box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
-        }
-        #navSupplier.active {
-            background: linear-gradient(135deg, #047857 0%, #0d9488 100%);
-            box-shadow: 0 8px 20px rgba(4, 120, 87, 0.25);
-        }
-        #navAdmin.active {
-            background: linear-gradient(135deg, #5b21b6 0%, #1d4ed8 100%);
-            box-shadow: 0 8px 20px rgba(91, 33, 182, 0.25);
-        }
+        .portal-btn.active { background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #ffffff; border-color: transparent; }
+        #navSupplier.active { background: linear-gradient(135deg, #047857, #0d9488); }
+        #navAdmin.active { background: linear-gradient(135deg, #5b21b6, #1d4ed8); }
         .portal-btn.active small { color: #e0f2fe; }
         .metrics {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
+            gap: 10px;
             margin-bottom: 14px;
         }
-        @media (max-width: 900px) {
-            .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (max-width: 520px) {
-            .metrics { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 520px) { .metrics { grid-template-columns: 1fr; } }
         .metric-card {
-            background: linear-gradient(180deg, #eff6ff 0%, #ffffff 55%);
-            padding: 15px 18px;
+            background: var(--bg);
+            padding: 13px 16px;
             border-radius: 10px;
-            border: 1px solid #bfdbfe;
+            border: 1px solid var(--line);
             border-top: 4px solid var(--cobalt);
         }
-        .metric-card.c2 {
-            background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 55%);
-            border-color: #bae6fd;
-            border-top-color: var(--sky);
-        }
-        .metric-card.c3 {
-            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 55%);
-            border-color: #fde68a;
-            border-top-color: var(--amber);
-        }
-        .metric-card.c4 {
-            background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 60%);
-            border-color: #a7f3d0;
-            border-top-color: var(--emerald);
-        }
-        .metric-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
-        .metric-val { font-size: 23px; font-weight: 800; color: var(--ink); }
-        .portal-view { display: none; }
-        .portal-view.active { display: block; }
-        .section-banner {
+        .metric-card.c2 { border-top-color: var(--sky); }
+        .metric-card.c3 { border-top-color: var(--amber); }
+        .metric-card.c4 { border-top-color: var(--emerald); background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 65%); }
+        .metric-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+        .metric-val { font-size: 21px; font-weight: 800; color: var(--ink); }
+        .step-bar {
             display: flex;
             flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
             gap: 8px;
-            padding: 11px 16px;
+            background: var(--bg);
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            margin-bottom: 14px;
+        }
+        .step-btn {
+            width: auto;
+            flex: 1;
+            min-width: 170px;
+            margin: 0;
+            padding: 10px 14px;
             border-radius: 8px;
-            background: #dbeafe;
-            border: 1px solid #93c5fd;
-            color: #1e3a8a;
+            border: 1px solid transparent;
+            background: #f1f5f9;
+            color: #334155;
             font-size: 13px;
             font-weight: 700;
-            margin-bottom: 14px;
+            cursor: pointer;
         }
-        .section-banner.supplier { background: #d1fae5; border-color: #6ee7b7; color: #064e3b; }
-        .section-banner.admin { background: #ede9fe; border-color: #c4b5fd; color: #4c1d95; }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-            gap: 14px;
-            margin-bottom: 14px;
-        }
+        .step-btn.active { background: var(--ink); color: #ffffff; }
+        .portal-view, .step-pane { display: none; }
+        .portal-view.active { display: block; }
+        .step-pane.active { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
         .card {
             background: var(--bg);
             padding: 18px;
-            border-radius: 10px;
+            border-radius: 12px;
             border: 1px solid var(--line);
             box-shadow: 0 6px 18px rgba(11, 31, 58, 0.04);
         }
         h2 {
-            font-size: 14.5px;
+            font-size: 15px;
             font-weight: 800;
             color: var(--ink);
             padding-bottom: 9px;
             margin-bottom: 13px;
             border-bottom: 2px solid #eff6ff;
         }
+        label.field-lbl { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
         input, select, button {
             width: 100%;
             padding: 10px 12px;
-            margin-bottom: 9px;
-            border-radius: 6px;
+            margin-bottom: 10px;
+            border-radius: 7px;
             border: 1px solid var(--line);
             background: #f8fafc;
             color: var(--ink);
             font-size: 14px;
         }
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--cobalt);
-            background: var(--bg);
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
-        }
-        button {
-            background: linear-gradient(90deg, #1d4ed8, #0284c7);
-            color: #ffffff;
-            border: none;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.14s ease;
-        }
+        input:focus, select:focus { outline: none; border-color: var(--cobalt); background: #ffffff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
+        button { background: linear-gradient(90deg, #1d4ed8, #0284c7); color: #ffffff; border: none; font-weight: 700; cursor: pointer; }
         button:hover { opacity: 0.94; }
-        .btn-emerald {
-            background: linear-gradient(90deg, #047857, #059669);
-            color: #ffffff;
-        }
-        .btn-action {
-            background: linear-gradient(90deg, #059669, #0d9488);
-            color: #ffffff;
-            text-align: left;
-            margin-bottom: 7px;
-        }
-        .btn-slate {
-            background: #eff6ff;
-            color: #1e3a8a;
-            border: 1px solid #bfdbfe;
-        }
-        .btn-slate:hover { background: #dbeafe; }
-        .btn-violet {
-            background: linear-gradient(90deg, #6d28d9, #4f46e5);
-            color: #ffffff;
-        }
+        .btn-emerald { background: linear-gradient(90deg, #047857, #059669); }
+        .btn-action { background: linear-gradient(90deg, #059669, #0d9488); text-align: left; margin-bottom: 7px; }
+        .btn-slate { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+        .btn-violet { background: linear-gradient(90deg, #6d28d9, #4f46e5); }
+        .btn-pick { width: auto; margin: 6px 0 0 0; padding: 6px 12px; font-size: 12px; background: var(--ink); color: #ffffff; border-radius: 6px; }
         .lot-item {
             display: flex;
             gap: 12px;
-            align-items: center;
+            align-items: flex-start;
             background: #f8fafc;
-            padding: 11px;
-            border-radius: 8px;
-            margin-bottom: 9px;
+            padding: 12px;
+            border-radius: 9px;
+            margin-bottom: 10px;
             border: 1px solid var(--line-soft);
             border-left: 4px solid var(--cobalt);
         }
-        .lot-img {
-            width: 56px;
-            height: 56px;
-            object-fit: cover;
-            border-radius: 6px;
-            border: 1px solid var(--line);
-            background: var(--bg);
-            flex-shrink: 0;
-        }
+        .lot-img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex-shrink: 0; }
         .chat-box {
-            height: 145px;
+            height: 155px;
             overflow-y: auto;
             background: var(--term);
             color: #e2e8f0;
@@ -292,15 +207,7 @@
             font-size: 12.5px;
             border: 1px solid var(--term-line);
         }
-        .msg {
-            padding: 6px 9px;
-            background: #10243f;
-            color: #f8fafc;
-            border-radius: 5px;
-            margin-bottom: 6px;
-            border: 1px solid var(--term-line);
-            border-left: 3px solid var(--live);
-        }
+        .msg { padding: 6px 9px; background: #10243f; color: #f8fafc; border-radius: 5px; margin-bottom: 6px; border-left: 3px solid var(--live); }
         .status-bar {
             background: #064e3b;
             color: #a7f3d0;
@@ -310,6 +217,20 @@
             margin-bottom: 14px;
             display: none;
             font-size: 13.5px;
+            font-weight: 700;
+        }
+        .session-chip {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            color: #064e3b;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 13px;
             font-weight: 700;
         }
         .stat-box {
@@ -334,7 +255,6 @@
             margin-top: 10px;
         }
         footer a { color: var(--cobalt); font-weight: 700; text-decoration: none; margin: 0 8px; }
-        footer a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -343,7 +263,7 @@
         <div>
             <div class="brand-row">
                 <div class="logo">
-                    <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
                         <path d="M5 10L7.5 3.5L12.5 7.5H15.5L20.5 3.5L23 10V21.5C23 23.4 21.4 25 19.5 25H8.5C6.6 25 5 23.4 5 21.5V10Z" fill="#ffffff"/>
                         <path d="M10.5 11.5V20.5M10.5 16L17.5 11.5M13.5 14.2L18 20.5" stroke="#0b1f3a" stroke-width="2.4" stroke-linecap="square"/>
                     </svg>
@@ -364,15 +284,15 @@
     <div class="portal-nav">
         <button type="button" class="portal-btn active" id="navBuyer" onclick="switchPortal('buyer')">
             <strong id="navBuyerTitle">1. Buyer Portal</strong>
-            <small id="navBuyerSub">Masked marketplace, button chat, order &amp; buyer support</small>
+            <small id="navBuyerSub">Pick a lot, order in 1 click &amp; chat safely</small>
         </button>
         <button type="button" class="portal-btn" id="navSupplier" onclick="switchPortal('supplier')">
             <strong id="navSupplierTitle">2. Supplier Portal</strong>
-            <small id="navSupplierSub">Account, masked lot upload &amp; supplier support</small>
+            <small id="navSupplierSub">Sign in, publish masked lot &amp; track support</small>
         </button>
         <button type="button" class="portal-btn" id="navAdmin" onclick="switchPortal('admin')">
             <strong id="navAdminTitle">3. Admin Deal Desk</strong>
-            <small id="navAdminSub">All orders, split invoices, GPS, blind PDF &amp; both chats</small>
+            <small id="navAdminSub">Split invoices, GPS lock, blind PDF &amp; both chats</small>
         </button>
     </div>
 
@@ -397,60 +317,70 @@
 
     <div id="alertBox" class="status-bar"></div>
 
-    <!-- VIEW 1: BUYER PORTAL -->
+    <!-- PORTAL 1: BUYER -->
     <main id="portal-buyer" class="portal-view active">
-        <div class="section-banner">
-            <span id="bannerBuyer">Buyer Workspace — Supplier names and phone numbers stay 100% masked (SUP-XXXX).</span>
-            <span>Channel: BUYER_ADMIN</span>
+        <div class="step-bar">
+            <button type="button" class="step-btn active" id="bTab1" onclick="setStep('buyer', 1)">Step 1: Browse &amp; Order</button>
+            <button type="button" class="step-btn" id="bTab2" onclick="setStep('buyer', 2)">Step 2: Button Chat &amp; Admin Help</button>
+            <button type="button" class="step-btn" id="bTab3" onclick="setStep('buyer', 3)">Step 3: Post-Order Review</button>
         </div>
 
-        <div class="grid">
+        <div id="buyer-step-1" class="step-pane active">
             <div class="card">
-                <h2 id="bMarketTitle">1. Live Masked Marketplace</h2>
-                <button type="button" class="btn-slate" onclick="loadLots()" id="btnRefresh">Refresh Marketplace</button>
+                <h2>Live Masked Marketplace (Click a lot to fill order)</h2>
+                <button type="button" class="btn-slate" onclick="loadLots()">Refresh Marketplace</button>
                 <div id="lotsContainer">Loading...</div>
             </div>
-
-            <div class="card">
-                <h2 id="bChatTitle">2. Button-Only Negotiation</h2>
-                <p id="bChatDesc" style="font-size:12px; color:#475569; margin-bottom:10px;">Free typing is blocked between buyer and supplier to stop off-platform leaks.</p>
-                <div class="chat-box" id="chatBox"></div>
-                <button type="button" class="btn-action" id="chatBtn1" onclick="sendButton('Request Sample Lot')">📦 Request Sample Lot</button>
-                <button type="button" class="btn-action" id="chatBtn2" onclick="sendButton('Accept Listed Price')">✅ Accept Listed Price</button>
-                <button type="button" class="btn-action" id="chatBtn3" onclick="sendButton('Request 5% Bulk Discount')">💰 Request 5% Bulk Discount</button>
-                <button type="button" class="btn-action" id="chatBtn4" onclick="sendButton('Confirm Escrow Order')">🔒 Confirm Escrow Order</button>
-            </div>
-
-            <div class="card">
-                <h2 id="bOrderTitle">3. Confirm Order &amp; Split Invoice</h2>
-                <input type="number" id="orderLotId" placeholder="Lot ID (e.g. 1 or 4)">
-                <input type="number" id="orderQty" placeholder="Order Quantity (Units)">
-                <input type="number" id="orderUnitPrice" placeholder="Unit Price ($ USD)">
+            <div class="card" id="orderCard">
+                <h2>Confirm Order &amp; Split Invoice</h2>
+                <label class="field-lbl" for="orderLotId">Lot ID</label>
+                <input type="number" id="orderLotId" placeholder="Click 'Select for Order' on any lot">
+                <label class="field-lbl" for="orderQty">Order Quantity (Units)</label>
+                <input type="number" id="orderQty" placeholder="e.g. 100">
+                <label class="field-lbl" for="orderUnitPrice">Unit Price ($ USD)</label>
+                <input type="number" id="orderUnitPrice" step="0.01" placeholder="e.g. 3.50">
+                <label class="field-lbl" for="tradeDirection">Trade Direction</label>
                 <select id="tradeDirection">
                     <option value="EXPORT_BD_TO_GLOBAL">Export (BD -&gt; Global)</option>
                     <option value="IMPORT_GLOBAL_TO_BD">Import (Global -&gt; BD)</option>
                 </select>
-                <button type="button" onclick="placeOrder()" id="btnPlaceOrder">Confirm Order &amp; Split Invoice</button>
+                <button type="button" onclick="placeOrder()">Confirm Order &amp; Split Invoice</button>
                 <div id="invoiceResult" class="note-ok"></div>
             </div>
         </div>
 
-        <div class="grid">
+        <div id="buyer-step-2" class="step-pane">
             <div class="card">
-                <h2>Buyer Private Chat with Katisha Admin (BUYER_ADMIN)</h2>
-                <input id="buyerSupOrderId" type="number" value="1" placeholder="Order ID">
-                <input id="buyerSupMsg" type="text" placeholder="Ask Katisha Admin about sample, QC or shipping...">
+                <h2>Button-Only Negotiation (Zero Contact Leak)</h2>
+                <p style="font-size:12px; color:#475569; margin-bottom:10px;">Tap an action button below to send an instant offer without exposing phone numbers.</p>
+                <div class="chat-box" id="chatBox"></div>
+                <button type="button" class="btn-action" onclick="sendButton('Request Sample Lot')">📦 Request Sample Lot</button>
+                <button type="button" class="btn-action" onclick="sendButton('Accept Listed Price')">✅ Accept Listed Price</button>
+                <button type="button" class="btn-action" onclick="sendButton('Request 5% Bulk Discount')">💰 Request 5% Bulk Discount</button>
+                <button type="button" class="btn-action" onclick="sendButton('Confirm Escrow Order')">🔒 Confirm Escrow Order</button>
+            </div>
+            <div class="card">
+                <h2>Buyer Private Chat with Admin (BUYER_ADMIN)</h2>
+                <label class="field-lbl" for="buyerSupOrderId">Order ID</label>
+                <input id="buyerSupOrderId" type="number" value="1">
+                <label class="field-lbl" for="buyerSupMsg">Private Message</label>
+                <input id="buyerSupMsg" type="text" placeholder="Ask Admin about sample, QC or shipping...">
                 <div style="display:flex; gap:8px;">
                     <button type="button" onclick="sendPrivateChat('BUYER_ADMIN', 'BUYER', 'buyerSupOrderId', 'buyerSupMsg', 'buyerSupLog')">Send to Admin</button>
                     <button type="button" class="btn-slate" onclick="loadPrivateChat('BUYER_ADMIN', 'buyerSupOrderId', 'buyerSupLog')">Refresh</button>
                 </div>
-                <div id="buyerSupLog" class="chat-box" style="height:110px;">No messages yet.</div>
+                <div id="buyerSupLog" class="chat-box" style="height:120px;">No messages yet.</div>
             </div>
+        </div>
 
+        <div id="buyer-step-3" class="step-pane">
             <div class="card">
                 <h2>Buyer Post-Order Review (Contact Auto-Masked)</h2>
-                <input id="buyerRevOrderId" type="number" value="1" placeholder="Order ID">
-                <input id="buyerRevTarget" type="text" value="SUP-7231" placeholder="Supplier Code (e.g. SUP-7231)">
+                <label class="field-lbl" for="buyerRevOrderId">Order ID</label>
+                <input id="buyerRevOrderId" type="number" value="2">
+                <label class="field-lbl" for="buyerRevTarget">Masked Supplier Code</label>
+                <input id="buyerRevTarget" type="text" value="SUP-7231">
+                <label class="field-lbl" for="buyerRevRating">Rating</label>
                 <select id="buyerRevRating">
                     <option value="5">5 Stars</option>
                     <option value="4">4 Stars</option>
@@ -458,6 +388,7 @@
                     <option value="2">2 Stars</option>
                     <option value="1">1 Star</option>
                 </select>
+                <label class="field-lbl" for="buyerRevComment">Review Comment</label>
                 <input id="buyerRevComment" type="text" placeholder="Share feedback on quality & dispatch...">
                 <button type="button" class="btn-emerald" onclick="submitPartyReview('BUYER', 'buyerRevOrderId', 'buyerRevTarget', 'buyerRevRating', 'buyerRevComment', 'buyerRevStatus')">Submit Buyer Review</button>
                 <div id="buyerRevStatus" class="note-ok"></div>
@@ -465,16 +396,16 @@
         </div>
     </main>
 
-    <!-- VIEW 2: SUPPLIER PORTAL -->
+    <!-- PORTAL 2: SUPPLIER -->
     <main id="portal-supplier" class="portal-view">
-        <div class="section-banner supplier">
-            <span id="bannerSupplier">Supplier Workspace — List dead-stock (15% fee) or brand-new lots (8% supplier + 8% buyer) anonymously.</span>
-            <span>Channel: SUPPLIER_ADMIN</span>
+        <div class="step-bar">
+            <button type="button" class="step-btn active" id="sTab1" onclick="setStep('supplier', 1)">Step 1: Account &amp; Publish Lot</button>
+            <button type="button" class="step-btn" id="sTab2" onclick="setStep('supplier', 2)">Step 2: Admin Support &amp; Review</button>
         </div>
 
-        <div class="grid">
-            <div class="card">
-                <h2 id="sAuthTitle">1. Supplier / Factory Account</h2>
+        <div id="supplier-step-1" class="step-pane active">
+            <div class="card" id="authCard">
+                <h2>Supplier / Factory Account</h2>
                 <input type="text" id="regName" placeholder="Your Name or Factory Name">
                 <input type="email" id="regEmail" placeholder="Email Address">
                 <input type="password" id="regPass" placeholder="Password">
@@ -482,17 +413,21 @@
                     <option value="supplier">Supplier (Masked Seller)</option>
                     <option value="buyer">Buyer (Wholesale Buyer)</option>
                 </select>
-                <button type="button" onclick="registerUser()" id="btnReg">Create New Account</button>
-                <button type="button" class="btn-slate" onclick="loginUser()" id="btnLogin">Login</button>
+                <button type="button" onclick="registerUser()">Create New Account</button>
+                <button type="button" class="btn-slate" onclick="loginUser()">Login</button>
                 <p id="userStatus" class="note-ok">Status: Not Logged In</p>
             </div>
 
             <div class="card">
-                <h2 id="sUploadTitle">2. Upload Masked Stock Lot</h2>
+                <div id="supplierSessionChip" class="session-chip">
+                    <span id="supplierSessionText">Logged in</span>
+                    <button type="button" class="btn-slate" style="width:auto; margin:0; padding:5px 10px; font-size:12px;" onclick="toggleAuthCard()">Switch Account</button>
+                </div>
+                <h2>Upload Masked Stock Lot</h2>
                 <input type="text" id="lotTitle" placeholder="Product Title (e.g. 5000 Cotton T-Shirts)">
                 <input type="text" id="lotCat" placeholder="Category (e.g. Apparel / RMG)">
                 <input type="number" id="lotQty" placeholder="Total Quantity (Pieces)">
-                <input type="number" id="lotPrice" placeholder="Price Per Unit ($ USD)">
+                <input type="number" id="lotPrice" step="0.01" placeholder="Price Per Unit ($ USD)">
                 <select id="lotCond">
                     <option value="deadstock">Dead-Stock (15% Fee)</option>
                     <option value="excess">Excess Inventory</option>
@@ -502,27 +437,26 @@
                     <option value="Fabrics & Yarn (New Roll)">Fabrics &amp; Yarn (New Roll)</option>
                     <option value="Home Textile & Accessories">Home Textile &amp; Accessories</option>
                 </select>
-                <label style="font-size:12px; color:#475569; display:block; margin-bottom:4px;">Product Photo (Optional):</label>
+                <label class="field-lbl" for="lotImage">Product Photo (Optional)</label>
                 <input type="file" id="lotImage" accept="image/*">
-                <button type="button" class="btn-emerald" onclick="uploadLot()" id="btnUpload">Publish Stock Lot Live</button>
+                <button type="button" class="btn-emerald" onclick="uploadLot()">Publish Stock Lot Live</button>
             </div>
         </div>
 
-        <div class="grid">
+        <div id="supplier-step-2" class="step-pane">
             <div class="card">
-                <h2>Supplier Private Chat with Katisha Admin (SUPPLIER_ADMIN)</h2>
+                <h2>Supplier Private Chat with Admin (SUPPLIER_ADMIN)</h2>
                 <input id="supSupOrderId" type="number" value="1" placeholder="Order ID">
-                <input id="supSupMsg" type="text" placeholder="Ask Katisha Admin about pickup, packing list or payout...">
+                <input id="supSupMsg" type="text" placeholder="Ask Admin about pickup, packing list or payout...">
                 <div style="display:flex; gap:8px;">
                     <button type="button" class="btn-emerald" onclick="sendPrivateChat('SUPPLIER_ADMIN', 'SUPPLIER', 'supSupOrderId', 'supSupMsg', 'supSupLog')">Send to Admin</button>
                     <button type="button" class="btn-slate" onclick="loadPrivateChat('SUPPLIER_ADMIN', 'supSupOrderId', 'supSupLog')">Refresh</button>
                 </div>
-                <div id="supSupLog" class="chat-box" style="height:110px;">No messages yet.</div>
+                <div id="supSupLog" class="chat-box" style="height:120px;">No messages yet.</div>
             </div>
-
             <div class="card">
                 <h2>Supplier Post-Order Review (Contact Auto-Masked)</h2>
-                <input id="supRevOrderId" type="number" value="1" placeholder="Order ID">
+                <input id="supRevOrderId" type="number" value="2" placeholder="Order ID">
                 <input id="supRevTarget" type="text" value="BUY-1001" placeholder="Buyer Code (e.g. BUY-1001)">
                 <select id="supRevRating">
                     <option value="5">5 Stars</option>
@@ -538,32 +472,31 @@
         </div>
     </main>
 
-    <!-- VIEW 3: ADMIN DEAL DESK -->
+    <!-- PORTAL 3: ADMIN -->
     <main id="portal-admin" class="portal-view">
-        <div class="section-banner admin">
-            <span id="bannerAdmin">Admin Deal Desk — Full oversight over split invoices, GPS lock, blind PDF labels, and both private support channels.</span>
-            <span>Channels: BUYER_ADMIN + SUPPLIER_ADMIN</span>
+        <div class="step-bar">
+            <button type="button" class="step-btn active" id="aTab1" onclick="setStep('admin', 1)">Step 1: Orders &amp; Blind Label PDF</button>
+            <button type="button" class="step-btn" id="aTab2" onclick="setStep('admin', 2)">Step 2: Buyer &amp; Supplier Chats</button>
         </div>
 
-        <div class="grid">
+        <div id="admin-step-1" class="step-pane active">
             <div class="card">
-                <h2 id="aDeskTitle">1. Orders &amp; Split Invoice Ledger</h2>
-                <button type="button" class="btn-slate" onclick="loadAdminOrders()" id="btnAdminRefresh">Refresh Orders &amp; Commissions</button>
-                <button type="button" class="btn-emerald" onclick="downloadBackup()" id="btnBackup">💾 Export Orders Backup (JSON)</button>
+                <h2>Orders &amp; Split Invoice Ledger</h2>
+                <button type="button" class="btn-slate" onclick="loadAdminOrders()">Refresh Orders &amp; Commissions</button>
+                <button type="button" class="btn-emerald" onclick="downloadBackup()">💾 Export Orders Backup (JSON)</button>
                 <div id="adminOrdersList">Loading...</div>
             </div>
-
             <div class="card">
-                <h2 id="aGpsTitle">2. GPS Pin-Drop &amp; Blind Shipping Label (PDF)</h2>
+                <h2>GPS Pin-Drop &amp; Blind Shipping Label (PDF)</h2>
                 <input type="number" id="gpsOrderId" value="2" placeholder="Order ID (e.g. 2)">
                 <input type="text" id="gpsLat" placeholder="Latitude (e.g. 23.4607)">
                 <input type="text" id="gpsLng" placeholder="Longitude (e.g. 91.1809)">
-                <button type="button" onclick="updateGPS()" id="btnGps">📍 Lock GPS Pin-Drop &amp; Ship</button>
-                <button type="button" class="btn-violet" onclick="downloadBlindLabel()" id="btnPdf">📄 Download Blind Shipping Label (PDF)</button>
+                <button type="button" onclick="updateGPS()">📍 Lock GPS Pin-Drop &amp; Ship</button>
+                <button type="button" class="btn-violet" onclick="downloadBlindLabel()">📄 Download Blind Shipping Label (PDF)</button>
             </div>
         </div>
 
-        <div class="grid">
+        <div id="admin-step-2" class="step-pane">
             <div class="card">
                 <h2>Admin Reply — Buyer Desk (BUYER_ADMIN)</h2>
                 <input id="admBuyerOrderId" type="number" value="1" placeholder="Order ID">
@@ -572,9 +505,8 @@
                     <button type="button" onclick="sendPrivateChat('BUYER_ADMIN', 'ADMIN', 'admBuyerOrderId', 'admBuyerMsg', 'admBuyerLog')">Reply to Buyer</button>
                     <button type="button" class="btn-slate" onclick="loadPrivateChat('BUYER_ADMIN', 'admBuyerOrderId', 'admBuyerLog')">Refresh</button>
                 </div>
-                <div id="admBuyerLog" class="chat-box" style="height:115px;">No messages yet.</div>
+                <div id="admBuyerLog" class="chat-box" style="height:125px;">No messages yet.</div>
             </div>
-
             <div class="card">
                 <h2>Admin Reply — Supplier Desk (SUPPLIER_ADMIN)</h2>
                 <input id="admSupOrderId" type="number" value="1" placeholder="Order ID">
@@ -583,7 +515,7 @@
                     <button type="button" class="btn-emerald" onclick="sendPrivateChat('SUPPLIER_ADMIN', 'ADMIN', 'admSupOrderId', 'admSupMsg', 'admSupLog')">Reply to Supplier</button>
                     <button type="button" class="btn-slate" onclick="loadPrivateChat('SUPPLIER_ADMIN', 'admSupOrderId', 'admSupLog')">Refresh</button>
                 </div>
-                <div id="admSupLog" class="chat-box" style="height:115px;">No messages yet.</div>
+                <div id="admSupLog" class="chat-box" style="height:125px;">No messages yet.</div>
             </div>
         </div>
     </main>
@@ -607,21 +539,21 @@
     const i18n = {
         en: {
             subtitle: 'Double-Blind Apparel, Textile & Dead-Stock Trade Platform',
-            navBuyerTitle: '1. Buyer Portal', navBuyerSub: 'Masked marketplace, button chat, order & buyer support',
-            navSupplierTitle: '2. Supplier Portal', navSupplierSub: 'Account, masked lot upload & supplier support',
-            navAdminTitle: '3. Admin Deal Desk', navAdminSub: 'All orders, split invoices, GPS, blind PDF & both chats',
+            navBuyerTitle: '1. Buyer Portal', navBuyerSub: 'Pick a lot, order in 1 click & chat safely',
+            navSupplierTitle: '2. Supplier Portal', navSupplierSub: 'Sign in, publish masked lot & track support',
+            navAdminTitle: '3. Admin Deal Desk', navAdminSub: 'Split invoices, GPS lock, blind PDF & both chats',
             m1: 'Active Stock Lots', m2: 'Total Inventory Value', m3: 'Escrow Deal Volume',
             m4: 'Commission (15% Dead-Stock / 8%+8% New)',
-            masked: 'Identity Masked', qty: 'Qty', unit: 'unit'
+            masked: 'Identity Masked', qty: 'Qty', unit: 'unit', pick: 'Select for Order'
         },
         bn: {
             subtitle: 'ডাবল-ব্লাইন্ড অ্যাপারেল, টেক্সটাইল ও ডেড-স্টক ট্রেড প্ল্যাটফর্ম',
-            navBuyerTitle: '১. বায়ার পোর্টাল (Buyer)', navBuyerSub: 'মাস্কড মার্কেটপ্লেস, বাটন চ্যাট, অর্ডার ও বায়ার সাপোর্ট',
-            navSupplierTitle: '২. সাপ্লায়ার পোর্টাল (Supplier)', navSupplierSub: 'অ্যাকাউন্ট, মাস্কড লট আপলোড ও সাপ্লায়ার সাপোর্ট',
-            navAdminTitle: '৩. অ্যাডমিন ডিল ডেস্ক (Admin)', navAdminSub: 'সব অর্ডার, স্প্লিট ইনভয়েস, GPS, ব্লাইন্ড PDF ও দুই চ্যাট',
+            navBuyerTitle: '১. বায়ার পোর্টাল (Buyer)', navBuyerSub: '১ ক্লিকে লট বাছাই, অর্ডার ও নিরাপদ চ্যাট',
+            navSupplierTitle: '২. সাপ্লায়ার পোর্টাল (Supplier)', navSupplierSub: 'লগইন, মাস্কড লট আপলোড ও অ্যাডমিন সাপোর্ট',
+            navAdminTitle: '৩. অ্যাডমিন ডিল ডেস্ক (Admin)', navAdminSub: 'স্প্লিট ইনভয়েস, GPS, ব্লাইন্ড PDF ও দুই চ্যাট',
             m1: 'সক্রিয় স্টক লট', m2: 'মোট পণ্যের বাজারমূল্য', m3: 'মোট এসক্রো লেনদেন',
             m4: 'কমিশন (ডেড-স্টক ১৫% / নতুন ৮%+৮%)',
-            masked: 'গোপন পরিচয়', qty: 'পরিমাণ', unit: 'পিস'
+            masked: 'গোপন পরিচয়', qty: 'পরিমাণ', unit: 'পিস', pick: 'অর্ডারে বসান'
         }
     };
 
@@ -629,6 +561,30 @@
         const val = Number(usdAmount) || 0;
         if (currentCurr === 'BDT') return '৳' + (val * USD_TO_BDT).toLocaleString('en-BD');
         return '$' + val.toFixed(2);
+    }
+
+    function setStep(portal, stepNum) {
+        const prefix = portal === 'buyer' ? 'bTab' : portal === 'supplier' ? 'sTab' : 'aTab';
+        const max = portal === 'buyer' ? 3 : 2;
+        for (let i = 1; i <= max; i++) {
+            const tab = document.getElementById(prefix + i);
+            const pane = document.getElementById(portal + '-step-' + i);
+            if (tab) tab.classList.toggle('active', i === stepNum);
+            if (pane) pane.classList.toggle('active', i === stepNum);
+        }
+    }
+
+    function selectLotForOrder(lotId, qty, price) {
+        document.getElementById('orderLotId').value = lotId;
+        document.getElementById('orderQty').value = qty;
+        document.getElementById('orderUnitPrice').value = Number(price).toFixed(2);
+        showAlert('Lot #' + lotId + ' selected — review quantity & click Confirm Order.');
+        document.getElementById('orderCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleAuthCard() {
+        const card = document.getElementById('authCard');
+        card.style.display = card.style.display === 'none' ? 'block' : 'none';
     }
 
     function setLang(lang) {
@@ -719,7 +675,11 @@
         const data = await res.json();
         if (data.user) {
             currentUser = data.user;
-            document.getElementById('userStatus').innerText = 'Logged in: ' + currentUser.name + ' (' + currentUser.role.toUpperCase() + ')';
+            const label = 'Logged in: ' + currentUser.name + ' (' + currentUser.role.toUpperCase() + ')';
+            document.getElementById('userStatus').innerText = label;
+            document.getElementById('supplierSessionText').innerText = label;
+            document.getElementById('supplierSessionChip').style.display = 'flex';
+            document.getElementById('authCard').style.display = 'none';
             socket.emit('join_lot', 1);
             showAlert('Login successful!');
         } else {
@@ -755,8 +715,11 @@
         if (Array.isArray(lots) && lots.length) {
             container.innerHTML = lots.map(function(l) {
                 const imgSrc = l.image_url ? l.image_url : placeholderImg;
-                return '<div class="lot-item"><img class="lot-img" src="' + imgSrc + '"><div><strong>#' + l.lot_id + ' - ' + l.title + '</strong><br>' +
-                       '<small style="color:#475569;">Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + (l.stock_condition || '') + ' | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small></div></div>';
+                return '<div class="lot-item"><img class="lot-img" src="' + imgSrc + '"><div>' +
+                       '<strong>#' + l.lot_id + ' - ' + l.title + '</strong><br>' +
+                       '<small style="color:#475569;">Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + (l.stock_condition || '') + ' | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small><br>' +
+                       '<button type="button" class="btn-pick" onclick="selectLotForOrder(' + Number(l.lot_id) + ', ' + Number(l.total_quantity) + ', ' + Number(l.price_per_unit) + ')">' + t.pick + '</button>' +
+                       '</div></div>';
             }).join('');
         } else {
             container.innerHTML = '<p style="font-size:13px; color:#475569;">No stock lots yet. Upload from Supplier Portal.</p>';
@@ -766,12 +729,7 @@
     function sendButton(action) {
         socket.emit('join_lot', 1);
         const senderId = currentUser ? currentUser.id : 1;
-        socket.emit('send_button_action', {
-            lot_id: 1,
-            sender_id: senderId,
-            receiver_id: 2,
-            action: action
-        });
+        socket.emit('send_button_action', { lot_id: 1, sender_id: senderId, receiver_id: 2, action: action });
         const chatBox = document.getElementById('chatBox');
         chatBox.innerHTML += '<div class="msg"><strong>User #' + senderId + ':</strong> ' + action + ' <small style="color:#94a3b8;">(' + new Date().toLocaleTimeString() + ')</small></div>';
         chatBox.scrollTop = chatBox.scrollHeight;
