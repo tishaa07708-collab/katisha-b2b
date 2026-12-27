@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Katisha | Global Double-Blind B2B Platform</title>
     <link rel="manifest" href="/manifest.json">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 28 28'%3E%3Cpath d='M5 10L7.5 3.5L12.5 7.5H15.5L20.5 3.5L23 10V21.5C23 23.4 21.4 25 19.5 25H8.5C6.6 25 5 23.4 5 21.5V10Z' fill='%230a0a0a'/%3E%3Cpath d='M10.5 11.5V20.5M10.5 16L17.5 11.5M13.5 14.2L18 20.5' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E">
-    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 28 28'%3E%3Cpath d='M5 10L7.5 3.5L12.5 7.5H15.5L20.5 3.5L23 10V21.5C23 23.4 21.4 25 19.5 25H8.5C6.6 25 5 23.4 5 21.5V10Z' fill='%230b1f3a'/%3E%3Cpath d='M10.5 11.5V20.5M10.5 16L17.5 11.5M13.5 14.2L18 20.5' stroke='%2334d399' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#0b1f3a">
     <script>
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("/sw.js");
@@ -16,130 +16,165 @@
     <style>
         :root {
             --bg: #ffffff;
-            --canvas: #f7f7f8;
-            --grid: rgba(10, 10, 10, 0.05);
-            --ink: #0a0a0a;
-            --muted: #52525b;
-            --line: #d4d4d8;
-            --line-soft: #e4e4e7;
-            --lilac: #c4b5fd;
-            --lilac-soft: #f5f3ff;
-            --lilac-ink: #4c1d95;
-            --term: #111113;
-            --term-line: #27272a;
-            --live: #4ade80;
-            --live-soft: #ecfdf5;
-            --live-ink: #065f46;
+            --canvas: #f2f6ff;
+            --grid: rgba(29, 78, 216, 0.05);
+            --ink: #0b1f3a;
+            --muted: #475569;
+            --line: #cbd5e1;
+            --line-soft: #e2e8f0;
+            --cobalt: #1d4ed8;
+            --sky: #0284c7;
+            --emerald: #059669;
+            --amber: #d97706;
+            --violet: #6d28d9;
+            --term: #09172b;
+            --term-line: #1e3a5f;
+            --live: #34d399;
         }
         * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
         body {
             background-color: var(--canvas);
             background-image:
+                radial-gradient(circle at 6% 0%, rgba(29, 78, 216, 0.12), transparent 34%),
+                radial-gradient(circle at 94% 4%, rgba(5, 150, 105, 0.12), transparent 32%),
                 linear-gradient(to right, var(--grid) 1px, transparent 1px),
                 linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-            background-size: 32px 32px;
+            background-size: auto, auto, 30px 30px, 30px 30px;
             color: var(--ink);
-            padding: 18px;
+            padding: 14px 18px;
             min-height: 100vh;
+            width: 100%;
         }
-        .shell { max-width: 1220px; margin: 0 auto; }
+        .shell { width: 100%; max-width: 100%; margin: 0; }
         header {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 14px;
-            background: var(--bg);
-            padding: 15px 22px;
-            border-radius: 4px;
-            border: 1px solid var(--line);
+            background: linear-gradient(90deg, #0b1f3a 0%, #1e3a8a 58%, #065f46 100%);
+            color: #ffffff;
+            padding: 16px 22px;
+            border-radius: 10px;
             margin-bottom: 14px;
+            box-shadow: 0 10px 26px rgba(11, 31, 58, 0.16);
         }
         .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .logo {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            font-size: 20px;
+            font-size: 21px;
             font-weight: 800;
-            letter-spacing: -0.4px;
-            color: var(--ink);
+            letter-spacing: -0.2px;
+            color: #ffffff;
         }
         .demo-tag {
             font-size: 11px;
             font-weight: 700;
-            color: var(--lilac-ink);
-            background: var(--lilac-soft);
-            border: 1px solid var(--lilac);
-            padding: 2px 8px;
-            border-radius: 3px;
+            color: #052e16;
+            background: #6ee7b7;
+            padding: 3px 9px;
+            border-radius: 999px;
             letter-spacing: 0.2px;
         }
-        .subtitle { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; letter-spacing: -0.1px; }
+        .subtitle { display: block; color: #dbeafe; font-size: 13px; margin-top: 3px; }
         .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
         .pill-btn {
             width: auto;
             margin: 0;
-            padding: 6px 12px;
-            border-radius: 3px;
-            border: 1px solid var(--line);
-            background: var(--bg);
-            color: var(--ink);
+            padding: 6px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.12s ease;
+            transition: 0.14s ease;
         }
         .pill-btn.active {
-            background: var(--ink);
-            color: #ffffff;
-            border-color: var(--ink);
+            background: #34d399;
+            color: #052e16;
+            border-color: #34d399;
         }
         .portal-nav {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
             margin-bottom: 14px;
+        }
+        @media (max-width: 780px) {
+            .portal-nav { grid-template-columns: 1fr; }
         }
         .portal-btn {
             margin: 0;
-            padding: 14px 16px;
-            border-radius: 4px;
+            padding: 15px 18px;
+            border-radius: 10px;
             border: 1px solid var(--line);
+            border-left: 5px solid var(--cobalt);
             background: var(--bg);
             color: var(--ink);
             text-align: left;
             cursor: pointer;
-            transition: 0.12s ease;
+            transition: 0.14s ease;
+            box-shadow: 0 4px 12px rgba(11, 31, 58, 0.05);
         }
-        .portal-btn strong { display: block; font-size: 15px; letter-spacing: -0.2px; margin-bottom: 3px; }
-        .portal-btn small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+        #navSupplier { border-left-color: var(--emerald); }
+        #navAdmin { border-left-color: var(--violet); }
+        .portal-btn strong { display: block; font-size: 15px; margin-bottom: 3px; }
+        .portal-btn small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
         .portal-btn.active {
-            background: var(--ink);
+            background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
             color: #ffffff;
-            border-color: var(--ink);
-            box-shadow: 0 0 0 2px var(--lilac);
+            border-color: transparent;
+            box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
         }
-        .portal-btn.active small { color: #d4d4d8; }
+        #navSupplier.active {
+            background: linear-gradient(135deg, #047857 0%, #0d9488 100%);
+            box-shadow: 0 8px 20px rgba(4, 120, 87, 0.25);
+        }
+        #navAdmin.active {
+            background: linear-gradient(135deg, #5b21b6 0%, #1d4ed8 100%);
+            box-shadow: 0 8px 20px rgba(91, 33, 182, 0.25);
+        }
+        .portal-btn.active small { color: #e0f2fe; }
         .metrics {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
             margin-bottom: 14px;
         }
+        @media (max-width: 900px) {
+            .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 520px) {
+            .metrics { grid-template-columns: 1fr; }
+        }
         .metric-card {
-            background: var(--bg);
-            padding: 15px 17px;
-            border-radius: 4px;
-            border: 1px solid var(--line);
-            border-top: 3px solid var(--lilac);
+            background: linear-gradient(180deg, #eff6ff 0%, #ffffff 55%);
+            padding: 15px 18px;
+            border-radius: 10px;
+            border: 1px solid #bfdbfe;
+            border-top: 4px solid var(--cobalt);
+        }
+        .metric-card.c2 {
+            background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 55%);
+            border-color: #bae6fd;
+            border-top-color: var(--sky);
+        }
+        .metric-card.c3 {
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 55%);
+            border-color: #fde68a;
+            border-top-color: var(--amber);
         }
         .metric-card.c4 {
-            border-top-color: var(--ink);
-            background: var(--lilac-soft);
+            background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 60%);
+            border-color: #a7f3d0;
+            border-top-color: var(--emerald);
         }
-        .metric-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-        .metric-val { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); }
+        .metric-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+        .metric-val { font-size: 23px; font-weight: 800; color: var(--ink); }
         .portal-view { display: none; }
         .portal-view.active { display: block; }
         .section-banner {
@@ -148,104 +183,99 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            padding: 10px 14px;
-            border-radius: 4px;
-            background: var(--lilac-soft);
-            border: 1px solid var(--lilac);
-            color: var(--lilac-ink);
+            padding: 11px 16px;
+            border-radius: 8px;
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            color: #1e3a8a;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 14px;
         }
-        .section-banner.supplier { background: var(--live-soft); border-color: #86efac; color: var(--live-ink); }
-        .section-banner.admin { background: var(--term); border-color: var(--term-line); color: #f4f4f5; }
+        .section-banner.supplier { background: #d1fae5; border-color: #6ee7b7; color: #064e3b; }
+        .section-banner.admin { background: #ede9fe; border-color: #c4b5fd; color: #4c1d95; }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
             gap: 14px;
             margin-bottom: 14px;
         }
         .card {
             background: var(--bg);
             padding: 18px;
-            border-radius: 4px;
+            border-radius: 10px;
             border: 1px solid var(--line);
+            box-shadow: 0 6px 18px rgba(11, 31, 58, 0.04);
         }
         h2 {
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: -0.2px;
+            font-size: 14.5px;
+            font-weight: 800;
             color: var(--ink);
             padding-bottom: 9px;
             margin-bottom: 13px;
-            border-bottom: 1px solid var(--line-soft);
+            border-bottom: 2px solid #eff6ff;
         }
         input, select, button {
             width: 100%;
             padding: 10px 12px;
             margin-bottom: 9px;
-            border-radius: 3px;
+            border-radius: 6px;
             border: 1px solid var(--line);
-            background: var(--canvas);
+            background: #f8fafc;
             color: var(--ink);
             font-size: 14px;
         }
         input:focus, select:focus {
             outline: none;
-            border-color: var(--ink);
+            border-color: var(--cobalt);
             background: var(--bg);
-            box-shadow: 0 0 0 2px var(--lilac);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
         }
         button {
-            background: var(--ink);
+            background: linear-gradient(90deg, #1d4ed8, #0284c7);
             color: #ffffff;
-            border: 1px solid var(--ink);
-            font-weight: 600;
+            border: none;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.12s ease;
+            transition: 0.14s ease;
         }
-        button:hover { background: #27272a; }
+        button:hover { opacity: 0.94; }
         .btn-emerald {
-            background: var(--ink);
-            border-color: var(--ink);
-            color: var(--live);
+            background: linear-gradient(90deg, #047857, #059669);
+            color: #ffffff;
         }
         .btn-action {
-            background: var(--bg);
-            border-color: var(--line);
-            color: var(--ink);
+            background: linear-gradient(90deg, #059669, #0d9488);
+            color: #ffffff;
             text-align: left;
             margin-bottom: 7px;
         }
-        .btn-action:hover { background: var(--lilac-soft); border-color: var(--lilac); }
         .btn-slate {
-            background: var(--bg);
-            color: var(--ink);
-            border-color: var(--line);
+            background: #eff6ff;
+            color: #1e3a8a;
+            border: 1px solid #bfdbfe;
         }
-        .btn-slate:hover { background: var(--canvas); }
+        .btn-slate:hover { background: #dbeafe; }
         .btn-violet {
-            background: var(--lilac-soft);
-            color: var(--lilac-ink);
-            border-color: var(--lilac);
+            background: linear-gradient(90deg, #6d28d9, #4f46e5);
+            color: #ffffff;
         }
-        .btn-violet:hover { background: #ede9fe; }
         .lot-item {
             display: flex;
             gap: 12px;
             align-items: center;
-            background: var(--canvas);
+            background: #f8fafc;
             padding: 11px;
-            border-radius: 4px;
+            border-radius: 8px;
             margin-bottom: 9px;
             border: 1px solid var(--line-soft);
-            border-left: 3px solid var(--lilac);
+            border-left: 4px solid var(--cobalt);
         }
         .lot-img {
             width: 56px;
             height: 56px;
             object-fit: cover;
-            border-radius: 3px;
+            border-radius: 6px;
             border: 1px solid var(--line);
             background: var(--bg);
             flex-shrink: 0;
@@ -254,9 +284,9 @@
             height: 145px;
             overflow-y: auto;
             background: var(--term);
-            color: #e4e4e7;
+            color: #e2e8f0;
             padding: 11px;
-            border-radius: 4px;
+            border-radius: 8px;
             margin-bottom: 9px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             font-size: 12.5px;
@@ -264,37 +294,37 @@
         }
         .msg {
             padding: 6px 9px;
-            background: #18181b;
-            color: #f4f4f5;
-            border-radius: 3px;
+            background: #10243f;
+            color: #f8fafc;
+            border-radius: 5px;
             margin-bottom: 6px;
             border: 1px solid var(--term-line);
             border-left: 3px solid var(--live);
         }
         .status-bar {
-            background: var(--term);
-            color: var(--live);
-            border: 1px solid var(--term-line);
+            background: #064e3b;
+            color: #a7f3d0;
+            border: 1px solid #34d399;
             padding: 10px 14px;
-            border-radius: 4px;
+            border-radius: 8px;
             margin-bottom: 14px;
             display: none;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 13px;
-            font-weight: 600;
+            font-size: 13.5px;
+            font-weight: 700;
         }
         .stat-box {
             display: flex;
             justify-content: space-between;
             gap: 8px;
-            background: var(--canvas);
+            background: #f8fafc;
             padding: 10px 12px;
-            border-radius: 4px;
+            border-radius: 6px;
             margin-bottom: 8px;
             border: 1px solid var(--line-soft);
+            border-left: 3px solid var(--emerald);
             font-size: 13px;
         }
-        .note-ok { font-size: 13px; color: var(--live-ink); font-weight: 700; margin-top: 4px; }
+        .note-ok { font-size: 13px; color: #047857; font-weight: 700; margin-top: 4px; }
         footer {
             text-align: center;
             padding: 16px 12px;
@@ -303,7 +333,7 @@
             border-top: 1px solid var(--line);
             margin-top: 10px;
         }
-        footer a { color: var(--ink); font-weight: 600; text-decoration: none; margin: 0 8px; }
+        footer a { color: var(--cobalt); font-weight: 700; text-decoration: none; margin: 0 8px; }
         footer a:hover { text-decoration: underline; }
     </style>
 </head>
@@ -313,9 +343,9 @@
         <div>
             <div class="brand-row">
                 <div class="logo">
-                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                        <path d="M5 10L7.5 3.5L12.5 7.5H15.5L20.5 3.5L23 10V21.5C23 23.4 21.4 25 19.5 25H8.5C6.6 25 5 23.4 5 21.5V10Z" fill="#0a0a0a"/>
-                        <path d="M10.5 11.5V20.5M10.5 16L17.5 11.5M13.5 14.2L18 20.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="square"/>
+                    <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <path d="M5 10L7.5 3.5L12.5 7.5H15.5L20.5 3.5L23 10V21.5C23 23.4 21.4 25 19.5 25H8.5C6.6 25 5 23.4 5 21.5V10Z" fill="#ffffff"/>
+                        <path d="M10.5 11.5V20.5M10.5 16L17.5 11.5M13.5 14.2L18 20.5" stroke="#0b1f3a" stroke-width="2.4" stroke-linecap="square"/>
                     </svg>
                     <span>KATISHA GLOBAL B2B</span>
                 </div>
@@ -351,17 +381,17 @@
             <div class="metric-label" id="mLabel1">Active Stock Lots</div>
             <div class="metric-val" id="mActiveLots">0</div>
         </div>
-        <div class="metric-card">
+        <div class="metric-card c2">
             <div class="metric-label" id="mLabel2">Total Inventory Value</div>
             <div class="metric-val" id="mStockVal">$0.00</div>
         </div>
-        <div class="metric-card">
+        <div class="metric-card c3">
             <div class="metric-label" id="mLabel3">Escrow Deal Volume</div>
             <div class="metric-val" id="mEscrowVol">$0.00</div>
         </div>
         <div class="metric-card c4">
             <div class="metric-label" id="mLabel4">Commission (15% Dead-Stock / 8%+8% New)</div>
-            <div class="metric-val" style="color:#059669;" id="mComm">$0.00</div>
+            <div class="metric-val" style="color:#047857;" id="mComm">$0.00</div>
         </div>
     </div>
 
@@ -383,7 +413,7 @@
 
             <div class="card">
                 <h2 id="bChatTitle">2. Button-Only Negotiation</h2>
-                <p id="bChatDesc" style="font-size:12px; color:#52525b; margin-bottom:10px;">Free typing is blocked between buyer and supplier to stop off-platform leaks.</p>
+                <p id="bChatDesc" style="font-size:12px; color:#475569; margin-bottom:10px;">Free typing is blocked between buyer and supplier to stop off-platform leaks.</p>
                 <div class="chat-box" id="chatBox"></div>
                 <button type="button" class="btn-action" id="chatBtn1" onclick="sendButton('Request Sample Lot')">📦 Request Sample Lot</button>
                 <button type="button" class="btn-action" id="chatBtn2" onclick="sendButton('Accept Listed Price')">✅ Accept Listed Price</button>
@@ -472,7 +502,7 @@
                     <option value="Fabrics & Yarn (New Roll)">Fabrics &amp; Yarn (New Roll)</option>
                     <option value="Home Textile & Accessories">Home Textile &amp; Accessories</option>
                 </select>
-                <label style="font-size:12px; color:#52525b; display:block; margin-bottom:4px;">Product Photo (Optional):</label>
+                <label style="font-size:12px; color:#475569; display:block; margin-bottom:4px;">Product Photo (Optional):</label>
                 <input type="file" id="lotImage" accept="image/*">
                 <button type="button" class="btn-emerald" onclick="uploadLot()" id="btnUpload">Publish Stock Lot Live</button>
             </div>
@@ -721,15 +751,15 @@
         const lots = await res.json();
         const container = document.getElementById('lotsContainer');
         const t = i18n[currentLang];
-        const placeholderImg = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='56' height='56' viewBox='0 0 56 56'%3E%3Crect width='56' height='56' rx='3' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='12' font-weight='700'%3ELOT%3C/text%3E%3C/svg%3E";
+        const placeholderImg = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='56' height='56' viewBox='0 0 56 56'%3E%3Crect width='56' height='56' rx='6' fill='%230b1f3a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2334d399' font-family='sans-serif' font-size='12' font-weight='700'%3ELOT%3C/text%3E%3C/svg%3E";
         if (Array.isArray(lots) && lots.length) {
             container.innerHTML = lots.map(function(l) {
                 const imgSrc = l.image_url ? l.image_url : placeholderImg;
                 return '<div class="lot-item"><img class="lot-img" src="' + imgSrc + '"><div><strong>#' + l.lot_id + ' - ' + l.title + '</strong><br>' +
-                       '<small style="color:#52525b;">Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + (l.stock_condition || '') + ' | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small></div></div>';
+                       '<small style="color:#475569;">Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + (l.stock_condition || '') + ' | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small></div></div>';
             }).join('');
         } else {
-            container.innerHTML = '<p style="font-size:13px; color:#52525b;">No stock lots yet. Upload from Supplier Portal.</p>';
+            container.innerHTML = '<p style="font-size:13px; color:#475569;">No stock lots yet. Upload from Supplier Portal.</p>';
         }
     }
 
@@ -743,13 +773,13 @@
             action: action
         });
         const chatBox = document.getElementById('chatBox');
-        chatBox.innerHTML += '<div class="msg"><strong>User #' + senderId + ':</strong> ' + action + ' <small style="color:#a1a1aa;">(' + new Date().toLocaleTimeString() + ')</small></div>';
+        chatBox.innerHTML += '<div class="msg"><strong>User #' + senderId + ':</strong> ' + action + ' <small style="color:#94a3b8;">(' + new Date().toLocaleTimeString() + ')</small></div>';
         chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     socket.on('receive_action', function(data) {
         const chatBox = document.getElementById('chatBox');
-        chatBox.innerHTML += '<div class="msg"><strong>User #' + data.sender_id + ':</strong> ' + data.action + ' <small style="color:#a1a1aa;">(' + data.time + ')</small></div>';
+        chatBox.innerHTML += '<div class="msg"><strong>User #' + data.sender_id + ':</strong> ' + data.action + ' <small style="color:#94a3b8;">(' + data.time + ')</small></div>';
         chatBox.scrollTop = chatBox.scrollHeight;
     });
 
@@ -791,7 +821,7 @@
                        '<span>' + formatMoney(o.total_amount) + ' | Fee: ' + formatMoney(o.platform_fee) + '</span></div>';
             }).join('');
         } else {
-            box.innerHTML = '<p style="font-size:13px; color:#52525b;">No orders yet.</p>';
+            box.innerHTML = '<p style="font-size:13px; color:#475569;">No orders yet.</p>';
         }
     }
 
