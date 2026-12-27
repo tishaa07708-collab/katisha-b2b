@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Katisha | Global Double-Blind B2B Platform</title>
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#3730a3">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 28 28'%3E%3Cpath d='M5 10L7.5 3.5L12.5 7.5H15.5L20.5 3.5L23 10V21.5C23 23.4 21.4 25 19.5 25H8.5C6.6 25 5 23.4 5 21.5V10Z' fill='%230a0a0a'/%3E%3Cpath d='M10.5 11.5V20.5M10.5 16L17.5 11.5M13.5 14.2L18 20.5' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#0a0a0a">
     <script>
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("/sw.js");
@@ -14,27 +15,31 @@
     <script src="/socket.io/socket.io.js"></script>
     <style>
         :root {
-            --bg: #f4f6fb;
-            --surface: #ffffff;
-            --surface-soft: #f8fafc;
-            --ink: #0f172a;
-            --muted: #64748b;
-            --line: #e2e8f0;
-            --brand: #3730a3;
-            --brand-2: #0284c7;
-            --accent: #059669;
-            --warn: #d97706;
-            --violet: #6d28d9;
-            --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+            --bg: #ffffff;
+            --canvas: #f7f7f8;
+            --grid: rgba(10, 10, 10, 0.05);
+            --ink: #0a0a0a;
+            --muted: #52525b;
+            --line: #d4d4d8;
+            --line-soft: #e4e4e7;
+            --lilac: #c4b5fd;
+            --lilac-soft: #f5f3ff;
+            --lilac-ink: #4c1d95;
+            --term: #111113;
+            --term-line: #27272a;
+            --live: #4ade80;
+            --live-soft: #ecfdf5;
+            --live-ink: #065f46;
         }
         * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
         body {
-            background:
-                radial-gradient(circle at 8% 0%, rgba(55, 48, 163, 0.09), transparent 36%),
-                radial-gradient(circle at 92% 4%, rgba(5, 150, 105, 0.09), transparent 34%),
-                var(--bg);
+            background-color: var(--canvas);
+            background-image:
+                linear-gradient(to right, var(--grid) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+            background-size: 32px 32px;
             color: var(--ink);
-            padding: 20px;
+            padding: 18px;
             min-height: 100vh;
         }
         .shell { max-width: 1220px; margin: 0 auto; }
@@ -44,99 +49,97 @@
             justify-content: space-between;
             align-items: center;
             gap: 14px;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(10px);
-            padding: 18px 24px;
-            border-radius: 18px;
+            background: var(--bg);
+            padding: 15px 22px;
+            border-radius: 4px;
             border: 1px solid var(--line);
-            box-shadow: var(--shadow);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
         .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .logo {
-            font-size: 23px;
-            font-weight: 900;
-            letter-spacing: 0.4px;
-            background: linear-gradient(90deg, var(--brand), var(--brand-2), var(--accent));
-            -webkit-background-clip: text;
-            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            color: var(--ink);
         }
         .demo-tag {
             font-size: 11px;
             font-weight: 700;
-            color: #3730a3;
-            background: #eef2ff;
-            border: 1px solid #c7d2fe;
-            padding: 3px 9px;
-            border-radius: 999px;
+            color: var(--lilac-ink);
+            background: var(--lilac-soft);
+            border: 1px solid var(--lilac);
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.2px;
         }
-        .subtitle { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+        .subtitle { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; letter-spacing: -0.1px; }
         .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
         .pill-btn {
             width: auto;
             margin: 0;
-            padding: 7px 14px;
-            border-radius: 999px;
-            border: 1px solid #cbd5e1;
-            background: var(--surface-soft);
-            color: #334155;
+            padding: 6px 12px;
+            border-radius: 3px;
+            border: 1px solid var(--line);
+            background: var(--bg);
+            color: var(--ink);
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
-            transition: 0.16s ease;
+            transition: 0.12s ease;
         }
         .pill-btn.active {
-            background: var(--brand);
+            background: var(--ink);
             color: #ffffff;
-            border-color: var(--brand);
-            box-shadow: 0 5px 14px rgba(55, 48, 163, 0.25);
+            border-color: var(--ink);
         }
         .portal-nav {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
-            margin-bottom: 18px;
+            gap: 10px;
+            margin-bottom: 14px;
         }
         .portal-btn {
             margin: 0;
-            padding: 15px 18px;
-            border-radius: 16px;
+            padding: 14px 16px;
+            border-radius: 4px;
             border: 1px solid var(--line);
-            background: var(--surface);
-            color: #1e293b;
+            background: var(--bg);
+            color: var(--ink);
             text-align: left;
             cursor: pointer;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
-            transition: 0.18s ease;
+            transition: 0.12s ease;
         }
-        .portal-btn strong { display: block; font-size: 15px; margin-bottom: 3px; }
-        .portal-btn small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+        .portal-btn strong { display: block; font-size: 15px; letter-spacing: -0.2px; margin-bottom: 3px; }
+        .portal-btn small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
         .portal-btn.active {
-            background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #0284c7 100%);
+            background: var(--ink);
             color: #ffffff;
-            border-color: transparent;
-            box-shadow: 0 12px 26px rgba(55, 48, 163, 0.26);
+            border-color: var(--ink);
+            box-shadow: 0 0 0 2px var(--lilac);
         }
-        .portal-btn.active small { color: #dbeafe; }
+        .portal-btn.active small { color: #d4d4d8; }
         .metrics {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 12px;
-            margin-bottom: 18px;
+            gap: 10px;
+            margin-bottom: 14px;
         }
         .metric-card {
-            background: var(--surface);
-            padding: 16px 18px;
-            border-radius: 15px;
+            background: var(--bg);
+            padding: 15px 17px;
+            border-radius: 4px;
             border: 1px solid var(--line);
-            border-top: 4px solid var(--brand);
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+            border-top: 3px solid var(--lilac);
         }
-        .metric-card.c2 { border-top-color: var(--brand-2); }
-        .metric-card.c3 { border-top-color: var(--warn); }
-        .metric-card.c4 { border-top-color: var(--accent); }
+        .metric-card.c4 {
+            border-top-color: var(--ink);
+            background: var(--lilac-soft);
+        }
         .metric-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-        .metric-val { font-size: 22px; font-weight: 800; color: var(--ink); }
+        .metric-val { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); }
         .portal-view { display: none; }
         .portal-view.active { display: block; }
         .section-banner {
@@ -145,137 +148,162 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            padding: 12px 16px;
-            border-radius: 12px;
-            background: #eef2ff;
-            border: 1px solid #c7d2fe;
-            color: #1e1b4b;
+            padding: 10px 14px;
+            border-radius: 4px;
+            background: var(--lilac-soft);
+            border: 1px solid var(--lilac);
+            color: var(--lilac-ink);
             font-size: 13px;
             font-weight: 600;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
-        .section-banner.supplier { background: #ecfdf5; border-color: #a7f3d0; color: #064e3b; }
-        .section-banner.admin { background: #f5f3ff; border-color: #ddd6fe; color: #3b0764; }
+        .section-banner.supplier { background: var(--live-soft); border-color: #86efac; color: var(--live-ink); }
+        .section-banner.admin { background: var(--term); border-color: var(--term-line); color: #f4f4f5; }
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 18px;
-            margin-bottom: 18px;
+            gap: 14px;
+            margin-bottom: 14px;
         }
         .card {
-            background: var(--surface);
-            padding: 20px;
-            border-radius: 16px;
+            background: var(--bg);
+            padding: 18px;
+            border-radius: 4px;
             border: 1px solid var(--line);
-            box-shadow: var(--shadow);
         }
         h2 {
-            font-size: 15px;
-            font-weight: 800;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
             color: var(--ink);
-            padding-bottom: 10px;
-            margin-bottom: 14px;
-            border-bottom: 1px solid #eef2f6;
+            padding-bottom: 9px;
+            margin-bottom: 13px;
+            border-bottom: 1px solid var(--line-soft);
         }
         input, select, button {
             width: 100%;
             padding: 10px 12px;
-            margin-bottom: 10px;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
-            background: var(--surface-soft);
+            margin-bottom: 9px;
+            border-radius: 3px;
+            border: 1px solid var(--line);
+            background: var(--canvas);
             color: var(--ink);
             font-size: 14px;
         }
         input:focus, select:focus {
             outline: none;
-            border-color: var(--brand);
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.12);
+            border-color: var(--ink);
+            background: var(--bg);
+            box-shadow: 0 0 0 2px var(--lilac);
         }
         button {
-            background: linear-gradient(90deg, var(--brand), var(--brand-2));
+            background: var(--ink);
             color: #ffffff;
-            border: none;
-            font-weight: 700;
+            border: 1px solid var(--ink);
+            font-weight: 600;
             cursor: pointer;
-            transition: 0.15s ease;
+            transition: 0.12s ease;
         }
-        button:hover { opacity: 0.94; transform: translateY(-1px); }
-        .btn-emerald { background: linear-gradient(90deg, #059669, #10b981); }
-        .btn-action { background: linear-gradient(90deg, #059669, #0d9488); text-align: left; margin-bottom: 7px; }
-        .btn-slate { background: #334155; }
-        .btn-violet { background: linear-gradient(90deg, #6d28d9, #4f46e5); }
+        button:hover { background: #27272a; }
+        .btn-emerald {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: var(--live);
+        }
+        .btn-action {
+            background: var(--bg);
+            border-color: var(--line);
+            color: var(--ink);
+            text-align: left;
+            margin-bottom: 7px;
+        }
+        .btn-action:hover { background: var(--lilac-soft); border-color: var(--lilac); }
+        .btn-slate {
+            background: var(--bg);
+            color: var(--ink);
+            border-color: var(--line);
+        }
+        .btn-slate:hover { background: var(--canvas); }
+        .btn-violet {
+            background: var(--lilac-soft);
+            color: var(--lilac-ink);
+            border-color: var(--lilac);
+        }
+        .btn-violet:hover { background: #ede9fe; }
         .lot-item {
             display: flex;
             gap: 12px;
             align-items: center;
-            background: var(--surface-soft);
-            padding: 12px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            border: 1px solid var(--line);
-            border-left: 4px solid var(--brand);
+            background: var(--canvas);
+            padding: 11px;
+            border-radius: 4px;
+            margin-bottom: 9px;
+            border: 1px solid var(--line-soft);
+            border-left: 3px solid var(--lilac);
         }
         .lot-img {
-            width: 58px;
-            height: 58px;
+            width: 56px;
+            height: 56px;
             object-fit: cover;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
-            background: #eef2ff;
+            border-radius: 3px;
+            border: 1px solid var(--line);
+            background: var(--bg);
             flex-shrink: 0;
         }
         .chat-box {
             height: 145px;
             overflow-y: auto;
-            background: var(--surface-soft);
-            padding: 10px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            font-size: 13px;
-            border: 1px solid #cbd5e1;
+            background: var(--term);
+            color: #e4e4e7;
+            padding: 11px;
+            border-radius: 4px;
+            margin-bottom: 9px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.5px;
+            border: 1px solid var(--term-line);
         }
         .msg {
-            padding: 7px 11px;
-            background: #eef2ff;
-            color: #1e1b4b;
-            border-radius: 8px;
+            padding: 6px 9px;
+            background: #18181b;
+            color: #f4f4f5;
+            border-radius: 3px;
             margin-bottom: 6px;
-            border-left: 3px solid var(--brand);
+            border: 1px solid var(--term-line);
+            border-left: 3px solid var(--live);
         }
         .status-bar {
-            background: #ecfdf5;
-            color: #065f46;
-            border: 1px solid #6ee7b7;
-            padding: 11px 14px;
-            border-radius: 12px;
-            margin-bottom: 16px;
+            background: var(--term);
+            color: var(--live);
+            border: 1px solid var(--term-line);
+            padding: 10px 14px;
+            border-radius: 4px;
+            margin-bottom: 14px;
             display: none;
-            font-size: 14px;
-            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13px;
+            font-weight: 600;
         }
         .stat-box {
             display: flex;
             justify-content: space-between;
             gap: 8px;
-            background: var(--surface-soft);
+            background: var(--canvas);
             padding: 10px 12px;
-            border-radius: 10px;
+            border-radius: 4px;
             margin-bottom: 8px;
-            border: 1px solid var(--line);
+            border: 1px solid var(--line-soft);
             font-size: 13px;
         }
-        .note-ok { font-size: 13px; color: #059669; font-weight: 700; margin-top: 4px; }
+        .note-ok { font-size: 13px; color: var(--live-ink); font-weight: 700; margin-top: 4px; }
         footer {
             text-align: center;
-            padding: 18px 12px;
+            padding: 16px 12px;
             font-size: 13px;
             color: var(--muted);
-            border-top: 1px solid #cbd5e1;
-            margin-top: 12px;
+            border-top: 1px solid var(--line);
+            margin-top: 10px;
         }
-        footer a { color: var(--brand); font-weight: 700; text-decoration: none; margin: 0 8px; }
+        footer a { color: var(--ink); font-weight: 600; text-decoration: none; margin: 0 8px; }
         footer a:hover { text-decoration: underline; }
     </style>
 </head>
@@ -284,7 +312,13 @@
     <header>
         <div>
             <div class="brand-row">
-                <div class="logo">KATISHA GLOBAL B2B</div>
+                <div class="logo">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <path d="M5 10L7.5 3.5L12.5 7.5H15.5L20.5 3.5L23 10V21.5C23 23.4 21.4 25 19.5 25H8.5C6.6 25 5 23.4 5 21.5V10Z" fill="#0a0a0a"/>
+                        <path d="M10.5 11.5V20.5M10.5 16L17.5 11.5M13.5 14.2L18 20.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="square"/>
+                    </svg>
+                    <span>KATISHA GLOBAL B2B</span>
+                </div>
                 <span class="demo-tag">DEMO / TEST DATA</span>
             </div>
             <small id="subtitle" class="subtitle">Double-Blind Apparel, Textile &amp; Dead-Stock Trade Platform</small>
@@ -317,11 +351,11 @@
             <div class="metric-label" id="mLabel1">Active Stock Lots</div>
             <div class="metric-val" id="mActiveLots">0</div>
         </div>
-        <div class="metric-card c2">
+        <div class="metric-card">
             <div class="metric-label" id="mLabel2">Total Inventory Value</div>
             <div class="metric-val" id="mStockVal">$0.00</div>
         </div>
-        <div class="metric-card c3">
+        <div class="metric-card">
             <div class="metric-label" id="mLabel3">Escrow Deal Volume</div>
             <div class="metric-val" id="mEscrowVol">$0.00</div>
         </div>
@@ -333,7 +367,7 @@
 
     <div id="alertBox" class="status-bar"></div>
 
-    <!-- SEPARATE VIEW 1: BUYER PORTAL -->
+    <!-- VIEW 1: BUYER PORTAL -->
     <main id="portal-buyer" class="portal-view active">
         <div class="section-banner">
             <span id="bannerBuyer">Buyer Workspace — Supplier names and phone numbers stay 100% masked (SUP-XXXX).</span>
@@ -349,7 +383,7 @@
 
             <div class="card">
                 <h2 id="bChatTitle">2. Button-Only Negotiation</h2>
-                <p id="bChatDesc" style="font-size:12px; color:#64748b; margin-bottom:10px;">Free typing is blocked between buyer and supplier to stop off-platform leaks.</p>
+                <p id="bChatDesc" style="font-size:12px; color:#52525b; margin-bottom:10px;">Free typing is blocked between buyer and supplier to stop off-platform leaks.</p>
                 <div class="chat-box" id="chatBox"></div>
                 <button type="button" class="btn-action" id="chatBtn1" onclick="sendButton('Request Sample Lot')">📦 Request Sample Lot</button>
                 <button type="button" class="btn-action" id="chatBtn2" onclick="sendButton('Accept Listed Price')">✅ Accept Listed Price</button>
@@ -401,7 +435,7 @@
         </div>
     </main>
 
-    <!-- SEPARATE VIEW 2: SUPPLIER PORTAL -->
+    <!-- VIEW 2: SUPPLIER PORTAL -->
     <main id="portal-supplier" class="portal-view">
         <div class="section-banner supplier">
             <span id="bannerSupplier">Supplier Workspace — List dead-stock (15% fee) or brand-new lots (8% supplier + 8% buyer) anonymously.</span>
@@ -438,7 +472,7 @@
                     <option value="Fabrics & Yarn (New Roll)">Fabrics &amp; Yarn (New Roll)</option>
                     <option value="Home Textile & Accessories">Home Textile &amp; Accessories</option>
                 </select>
-                <label style="font-size:12px; color:#64748b; display:block; margin-bottom:4px;">Product Photo (Optional):</label>
+                <label style="font-size:12px; color:#52525b; display:block; margin-bottom:4px;">Product Photo (Optional):</label>
                 <input type="file" id="lotImage" accept="image/*">
                 <button type="button" class="btn-emerald" onclick="uploadLot()" id="btnUpload">Publish Stock Lot Live</button>
             </div>
@@ -474,7 +508,7 @@
         </div>
     </main>
 
-    <!-- SEPARATE VIEW 3: ADMIN DEAL DESK -->
+    <!-- VIEW 3: ADMIN DEAL DESK -->
     <main id="portal-admin" class="portal-view">
         <div class="section-banner admin">
             <span id="bannerAdmin">Admin Deal Desk — Full oversight over split invoices, GPS lock, blind PDF labels, and both private support channels.</span>
@@ -687,15 +721,15 @@
         const lots = await res.json();
         const container = document.getElementById('lotsContainer');
         const t = i18n[currentLang];
-        const placeholderImg = 'https://placehold.co';
+        const placeholderImg = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='56' height='56' viewBox='0 0 56 56'%3E%3Crect width='56' height='56' rx='3' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='12' font-weight='700'%3ELOT%3C/text%3E%3C/svg%3E";
         if (Array.isArray(lots) && lots.length) {
             container.innerHTML = lots.map(function(l) {
                 const imgSrc = l.image_url ? l.image_url : placeholderImg;
                 return '<div class="lot-item"><img class="lot-img" src="' + imgSrc + '"><div><strong>#' + l.lot_id + ' - ' + l.title + '</strong><br>' +
-                       '<small style="color:#475569;">Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + (l.stock_condition || '') + ' | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small></div></div>';
+                       '<small style="color:#52525b;">Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + (l.stock_condition || '') + ' | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small></div></div>';
             }).join('');
         } else {
-            container.innerHTML = '<p style="font-size:13px; color:#64748b;">No stock lots yet. Upload from Supplier Portal.</p>';
+            container.innerHTML = '<p style="font-size:13px; color:#52525b;">No stock lots yet. Upload from Supplier Portal.</p>';
         }
     }
 
@@ -709,13 +743,13 @@
             action: action
         });
         const chatBox = document.getElementById('chatBox');
-        chatBox.innerHTML += '<div class="msg"><strong>User #' + senderId + ':</strong> ' + action + ' <small style="color:#64748b;">(' + new Date().toLocaleTimeString() + ')</small></div>';
+        chatBox.innerHTML += '<div class="msg"><strong>User #' + senderId + ':</strong> ' + action + ' <small style="color:#a1a1aa;">(' + new Date().toLocaleTimeString() + ')</small></div>';
         chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     socket.on('receive_action', function(data) {
         const chatBox = document.getElementById('chatBox');
-        chatBox.innerHTML += '<div class="msg"><strong>User #' + data.sender_id + ':</strong> ' + data.action + ' <small style="color:#64748b;">(' + data.time + ')</small></div>';
+        chatBox.innerHTML += '<div class="msg"><strong>User #' + data.sender_id + ':</strong> ' + data.action + ' <small style="color:#a1a1aa;">(' + data.time + ')</small></div>';
         chatBox.scrollTop = chatBox.scrollHeight;
     });
 
@@ -757,7 +791,7 @@
                        '<span>' + formatMoney(o.total_amount) + ' | Fee: ' + formatMoney(o.platform_fee) + '</span></div>';
             }).join('');
         } else {
-            box.innerHTML = '<p style="font-size:13px; color:#64748b;">No orders yet.</p>';
+            box.innerHTML = '<p style="font-size:13px; color:#52525b;">No orders yet.</p>';
         }
     }
 
@@ -838,6 +872,13 @@
     loadLots();
     loadStats();
     loadPrivateChat('BUYER_ADMIN', 'buyerSupOrderId', 'buyerSupLog');
+
+    const requestedPortal = new URLSearchParams(window.location.search).get('portal');
+    if (requestedPortal === 'buyer' || requestedPortal === 'supplier' || requestedPortal === 'admin') {
+        switchPortal(requestedPortal);
+        const navBar = document.querySelector('.portal-nav');
+        if (navBar) navBar.style.display = 'none';
+    }
 </script>
 </body>
 </html>
