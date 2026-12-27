@@ -407,9 +407,21 @@ try {
     res.status(500).json({ error: err.message });
   }
 });
-
+async function ensureSupportTable() {
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS admin_support_messages (" +
+      "id INT AUTO_INCREMENT PRIMARY KEY, " +
+      "order_id INT NOT NULL, " +
+      "channel VARCHAR(30) NOT NULL, " +
+      "sender_role VARCHAR(20) NOT NULL, " +
+      "message TEXT NOT NULL, " +
+      "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP" +
+    ")"
+  );
+}
 app.post("/api/support-chat", async (req, res) => {
   try {
+    await ensureSupportTable();
     const order_id = Number(req.body.order_id);
     const channel = String(req.body.channel || "");
     const sender_role = String(req.body.sender_role || "");
@@ -436,6 +448,7 @@ app.post("/api/support-chat", async (req, res) => {
 
 app.get("/api/support-chat/:orderId/:channel", async (req, res) => {
   try {
+    await ensureSupportTable();
     const orderId = Number(req.params.orderId);
     const channel = String(req.params.channel || "");
     if (!orderId || !["BUYER_ADMIN", "SUPPLIER_ADMIN"].includes(channel)) {
