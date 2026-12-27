@@ -464,9 +464,23 @@ app.get("/api/support-chat/:orderId/:channel", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
+async function ensureReviewsTable() {
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS order_reviews (" +
+      "id INT AUTO_INCREMENT PRIMARY KEY, " +
+      "order_id INT NOT NULL, " +
+      "reviewer_role VARCHAR(20) NOT NULL, " +
+      "target_code VARCHAR(50) NOT NULL, " +
+      "rating TINYINT NOT NULL, " +
+      "comment VARCHAR(500) DEFAULT '', " +
+      "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
+      "UNIQUE KEY uniq_order_reviewer (order_id, reviewer_role)" +
+    ")"
+  );
+}
 app.post("/api/reviews", async (req, res) => {
   try {
+    await ensureReviewsTable();
     const order_id = Number(req.body.order_id);
     const reviewer_role = String(req.body.reviewer_role || "");
     const target_code = String(req.body.target_code || "").trim();
