@@ -281,16 +281,102 @@ app.get("/api/products", async (req, res) => {
   }
 });
 
-app.post("/api/orders", async (req, res) => {
-  const { lot_id, buyer_id, quantity, price_per_unit } = req.body;
-  const totalAmount = quantity * price_per_unit;
-  const platformFee = +(totalAmount * 0.1).toFixed(2);
-  const vatAmount = +(totalAmount * 0.05).toFixed(2);
-  const supplierPayout = +(totalAmount - platformFee - vatAmount).toFixed(2);
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use("/api/", apiLimiter);
 
+async function initKatishaUpgrades() {
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS admin_support_messages (" +
+      "id INT AUTO_INCREMENT PRIMARY KEY, " +
+      "order_id INT NOT NULL, " +
+      "channel ENUM('BUYER_ADMIN', 'SUPPLIER_ADMIN') NOT NULL, " +
+      "sender_role ENUM('BUYER', 'SUPPLIER', 'ADMIN') NOT NULL, " +
+      "message TEXT NOT NULL, " +
+      "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP" +
+    ")"
+  );
+
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS order_reviews (" +
+      "id INT AUTO_INCREMENT PRIMARY KEY, " +
+      "order_id INT NOT NULL, " +
+      "reviewer_role ENUM('BUYER', 'SUPPLIER') NOT NULL, " +
+      "target_code VARCHAR(50) NOT NULL, " +
+      "rating TINYINT NOT NULL, " +
+      "comment VARCHAR(500) DEFAULT '', " +
+      "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
+      "UNIQUE KEY uniq_order_reviewer (order_id, reviewer_role)" +
+    ")"
+  );
+
+  const [cols] = await pool.query(
+    "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS " +
+      "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'trade_direction'"
+  );
+  if (cols.length === 0) {
+    await pool.query(
+      "ALTER TABLE orders ADD COLUMN trade_direction VARCHAR(30) DEFAULT 'EXPORT_BD_TO_GLOBAL'"
+    );
+  }
+}
+
+initKatishaUpgrades().catch((err) => {
+  console.error("Upgrade table init error:", err.message);
+});
+
+function maskContactInfo(text) {
+  return String(text || "")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[Hidden Contact]")
+    .replace(/https?:\/\/\S+|www\.\S+/gi, "[Hidden Link]")
+    .replace(/\+?\d[\d\s\-()]{6,}\d/g, "[Hidden Number]")
+    .trim();
+}
+
+app.post("/api/orders", async (req, res) => {
   try {
+    const lot_id = Number(req.body.lot_id);
+    const buyer_id = Number(req.body.buyer_id || 1);
+    const quantity = Number(req.body.quantity);
+    const unit_price = Number(req.body.price_per_unit || req.body.unit_price);
+    const allowedDirections = ["EXPORT_BD_TO_GLOBAL", "IMPORT_GLOBAL_TO_BD"];
+    const tradeDirection = allowedDirections.includes(req.body.trade_direction)
+      ? req.body.trade_direction
+      : "EXPORT_BD_TO_GLOBAL";
+
+    if (!lot_id || quantity <= 0 || unit_price <= 0) {
+      return res.status(400).json({ error: "Valid lot_id, quantity, and unit_price required" });
+    }
+
+    const [[lot]] = await pool.query(
+      "SELECT stock_condition FROM product_lots WHERE lot_id = ?",
+      [lot_id]
+    );
+    if (!lot) {
+      return res.status(404).json({ error: "Stock lot not found" });
+    }
+
+    const totalAmount = +(quantity * unit_price).toFixed(2);
+    const isDeadStock = String(lot.stock_condition || "").toLowerCase().includes("dead");
+
+    const supplierFeeRate = isDeadStock ? 0.15 : 0.08;
+    const buyerFeeRate = isDeadStock ? 0.0 : 0.08;
+
+    const supplierFee = +(totalAmount * supplierFeeRate).toFixed(2);
+    const buyerFee = +(totalAmount * buyerFeeRate).toFixed(2);
+    const platformFee = +(supplierFee + buyerFee).toFixed(2);
+    const buyerTotalPayable = +(totalAmount + buyerFee).toFixed(2);
+    const vatAmount = +(totalAmount * 0.05).toFixed(2);
+    const supplierPayout = +(totalAmount - supplierFee - vatAmount).toFixed(2);
+
     const [result] = await pool.query(
-     "INSERT INTO orders (lot_id, buyer_id, quantity, total_amount, platform_fee, vat_amount, supplier_payout, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed')", [
+      "INSERT INTO orders (lot_id, buyer_id, quantity, total_amount, platform_fee, vat_amount, supplier_payout, status, trade_direction) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed', ?)",
+      [
         lot_id,
         buyer_id,
         quantity,
@@ -298,13 +384,115 @@ app.post("/api/orders", async (req, res) => {
         platformFee,
         vatAmount,
         supplierPayout,
-      ],
+        tradeDirection,
+      ]
     );
+
     res.status(201).json({
-      message: "Order & Escrow payment confirmed!",
+      message: "Order #" + result.insertId + " Confirmed!",
       orderId: result.insertId,
-      invoice: { totalAmount, platformFee, vatAmount, supplierPayout },
+      pricingRule: isDeadStock ? "Dead-Stock 15% Locked" : "New Goods 8% + 8% (16%)",
+      tradeDirection,
+      totalAmount,
+      supplierFee,
+      buyerFee,
+      platformFee,
+      buyerTotalPayable,
+      vatAmount,
+      supplierPayout,
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/support-chat", async (req, res) => {
+  try {
+    const order_id = Number(req.body.order_id);
+    const channel = String(req.body.channel || "");
+    const sender_role = String(req.body.sender_role || "");
+    const message = String(req.body.message || "").trim();
+
+    if (
+      !order_id ||
+      !["BUYER_ADMIN", "SUPPLIER_ADMIN"].includes(channel) ||
+      !["BUYER", "SUPPLIER", "ADMIN"].includes(sender_role) ||
+      !message
+    ) {
+      return res.status(400).json({ error: "Invalid support message data" });
+    }
+
+    await pool.query(
+      "INSERT INTO admin_support_messages (order_id, channel, sender_role, message) VALUES (?, ?, ?, ?)",
+      [order_id, channel, sender_role, message]
+    );
+    res.status(201).json({ message: "Support message sent!" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/support-chat/:orderId/:channel", async (req, res) => {
+  try {
+    const orderId = Number(req.params.orderId);
+    const channel = String(req.params.channel || "");
+    if (!orderId || !["BUYER_ADMIN", "SUPPLIER_ADMIN"].includes(channel)) {
+      return res.status(400).json({ error: "Invalid channel or orderId" });
+    }
+    const [rows] = await pool.query(
+      "SELECT id, sender_role, message, created_at FROM admin_support_messages " +
+        "WHERE order_id = ? AND channel = ? ORDER BY id ASC",
+      [orderId, channel]
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/reviews", async (req, res) => {
+  try {
+    const order_id = Number(req.body.order_id);
+    const reviewer_role = String(req.body.reviewer_role || "");
+    const target_code = String(req.body.target_code || "").trim();
+    const score = Number(req.body.rating);
+
+    if (
+      !order_id ||
+      !["BUYER", "SUPPLIER"].includes(reviewer_role) ||
+      !target_code ||
+      score < 1 ||
+      score > 5
+    ) {
+      return res.status(400).json({ error: "Invalid review data" });
+    }
+
+    const safeComment = maskContactInfo(req.body.comment).slice(0, 500);
+    await pool.query(
+      "INSERT INTO order_reviews (order_id, reviewer_role, target_code, rating, comment) VALUES (?, ?, ?, ?, ?)",
+      [order_id, reviewer_role, target_code, score, safeComment]
+    );
+    res.status(201).json({ message: "Verified review submitted!" });
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ error: "Review already submitted for this order" });
+    }
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/reviews/:targetCode", async (req, res) => {
+  try {
+    const [reviews] = await pool.query(
+      "SELECT reviewer_role, rating, comment, created_at FROM order_reviews " +
+        "WHERE target_code = ? ORDER BY id DESC",
+      [req.params.targetCode]
+    );
+    const totalReviews = reviews.length;
+    const avgRating = totalReviews
+      ? +(reviews.reduce((sum, r) => sum + Number(r.rating), 0) / totalReviews).toFixed(1)
+      : 0;
+    res.json({ avgRating, totalReviews, reviews });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
