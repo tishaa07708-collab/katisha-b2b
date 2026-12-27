@@ -10,7 +10,12 @@ const cors = require("cors");
 const multer = require("multer");
 const path = require("path");
 require("dotenv").config();
-
+const cloudinary = require("cloudinary").v2;
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
@@ -236,7 +241,17 @@ app.post("/api/products", upload.single("productImage"), async (req, res) => {
     price_per_unit,
     stock_condition,
   } = req.body;
-  const imageUrl = req.file ? "/uploads/" + req.file.filename : null;
+  let imageUrl = null;
+  if (req.file) {
+    try {
+      const uploaded = await cloudinary.uploader.upload(req.file.path, {
+        folder: "katisha_lots",
+      });
+      imageUrl = uploaded.secure_url;
+    } catch (uploadErr) {
+      return res.status(500).json({ error: "Image upload failed: " + uploadErr.message });
+    }
+  }
   try {
     const [sup] = await pool.query(
       "SELECT supplier_id FROM suppliers WHERE user_id = ?",
