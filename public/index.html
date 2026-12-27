@@ -700,12 +700,17 @@
     }
 
     function sendButton(action) {
+        socket.emit('join_lot', 1);
+        const senderId = currentUser ? currentUser.id : 1;
         socket.emit('send_button_action', {
             lot_id: 1,
-            sender_id: currentUser ? currentUser.id : 1,
+            sender_id: senderId,
             receiver_id: 2,
             action: action
         });
+        const chatBox = document.getElementById('chatBox');
+        chatBox.innerHTML += '<div class="msg"><strong>User #' + senderId + ':</strong> ' + action + ' <small style="color:#64748b;">(' + new Date().toLocaleTimeString() + ')</small></div>';
+        chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     socket.on('receive_action', function(data) {
