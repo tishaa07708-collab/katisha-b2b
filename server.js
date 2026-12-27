@@ -372,7 +372,9 @@ app.post("/api/orders", async (req, res) => {
     const buyerTotalPayable = +(totalAmount + buyerFee).toFixed(2);
     const vatAmount = +(totalAmount * 0.05).toFixed(2);
     const supplierPayout = +(totalAmount - supplierFee - vatAmount).toFixed(2);
-
+try {
+      await pool.query("ALTER TABLE orders ADD COLUMN trade_direction VARCHAR(30) DEFAULT 'EXPORT_BD_TO_GLOBAL'");
+    } catch (e) {}
     const [result] = await pool.query(
       "INSERT INTO orders (lot_id, buyer_id, quantity, total_amount, platform_fee, vat_amount, supplier_payout, status, trade_direction) " +
         "VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed', ?)",
