@@ -25,15 +25,19 @@ app.use(express.json());
 app.use(express.static("public"));
 
 // à¦‡à¦®à§‡à¦œ à¦†à¦ªà¦²à§‹à¦¡ à¦•à¦¨à¦«à¦¿à¦—à¦¾à¦°à§‡à¦¶à¦¨ (Multer)
+const os = require("os");
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, "public/uploads/");
+    cb(null, os.tmpdir());
   },
   filename: function (req, file, cb) {
     cb(null, "lot_" + Date.now() + path.extname(file.originalname));
   },
 });
-const upload = multer({ storage: storage });
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -45,21 +49,30 @@ app.use("/api/", limiter);
 let pool;
 
 async function initDatabase() {
-  const tempConn = await mysql.createConnection({ allowPublicKeyRetrieval: true, ssl: { rejectUnauthorized: false },
+  const safeDbName = String(process.env.DB_NAME || "").replace(/[^a-zA-Z0-9_]/g, "");
+  if (!safeDbName) {
+    throw new Error("Invalid DB_NAME environment variable");
+  }
+
+  const tempConn = await mysql.createConnection({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
-    port: process.env.DB_PORT || 3306, password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT || 3306,
+    password: process.env.DB_PASSWORD,
+    allowPublicKeyRetrieval: true,
+    ssl: { rejectUnauthorized: false },
   });
-  await tempConn.query(
-    "CREATE DATABASE IF NOT EXISTS " + process.env.DB_NAME + "",
-  );
+  await tempConn.query("CREATE DATABASE IF NOT EXISTS " + safeDbName + "");
   await tempConn.end();
 
-  pool = mysql.createPool({ allowPublicKeyRetrieval: true, ssl: { rejectUnauthorized: false },
+  pool = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
-    port: process.env.DB_PORT || 3306, password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME, allowPublicKeyRetrieval: true, ssl: { rejectUnauthorized: false },
+    port: process.env.DB_PORT || 3306,
+    password: process.env.DB_PASSWORD,
+    database: safeDbName,
+    allowPublicKeyRetrieval: true,
+    ssl: { rejectUnauthorized: false },
     waitForConnections: true,
     connectionLimit: 10,
   });
@@ -159,6 +172,10 @@ app.get("/api/stats", async (req, res) => {
 
 // à¦¡à¦¾à¦Ÿà¦¾à¦¬à§‡à¦œ à¦¬à§à¦¯à¦¾à¦•à¦†à¦ª à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ API
 app.get("/api/admin/backup", async (req, res) => {
+    const adminKey = req.headers["x-admin-key"] || req.query.key;
+  if (!process.env.ADMIN_BACKUP_KEY || adminKey !== process.env.ADMIN_BACKUP_KEY) {
+    return res.status(403).json({ error: "Unauthorized backup access." });
+  }
   try {
     const [users] = await pool.query(
       "SELECT user_id, name, email, role, created_at FROM users",
