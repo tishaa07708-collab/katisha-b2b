@@ -1,9 +1,16 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Katisha | Global Double-Blind B2B Marketplace</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0284c7">
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/sw.js");
+        }
+    </script>
     <script src="/socket.io/socket.io.js"></script>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; padding: 0; }
@@ -41,7 +48,7 @@
 <header>
     <div>
         <div class="logo">KATISHA <span style="font-size:13px; color:#94a3b8;">GLOBAL B2B</span></div>
-        <small id="subtitle" style="color:#94a3b8;">Autonomous Double-Blind Dead-Stock Liquidation Marketplace</small>
+        <small id="subtitle" style="color:#94a3b8;">Double-Blind Apparel, Textile &amp; Dead-Stock Trade Marketplace</small>
     </div>
     <div class="controls">
         <button class="pill-btn active" id="langEn" onclick="setLang('en')">English</button>
@@ -65,7 +72,7 @@
         <div class="metric-val" id="mEscrowVol">$0.00</div>
     </div>
     <div class="metric-card" style="border-top-color:#10b981;">
-        <div class="metric-label" id="mLabel4">Platform Revenue (10% Fee)</div>
+        <div class="metric-label" id="mLabel4">Platform Revenue (15% Dead-Stock / 8%+8% New)</div>
         <div class="metric-val" style="color:#10b981;" id="mComm">$0.00</div>
     </div>
 </div>
@@ -96,11 +103,15 @@
     </div>
 
     <div class="card">
-        <h2 id="bOrderTitle">3. Confirm Order & Escrow Payment</h2>
+        <h2 id="bOrderTitle">3. Confirm Order &amp; Escrow Payment</h2>
         <input type="number" id="orderLotId" placeholder="Enter Lot ID (e.g. 1)">
         <input type="number" id="orderQty" placeholder="Order Quantity (Units)">
         <input type="number" id="orderUnitPrice" placeholder="Unit Price ($ USD)">
-        <button onclick="placeOrder()" id="btnPlaceOrder">Confirm Order & Split Invoice</button>
+        <select id="tradeDirection">
+            <option value="EXPORT_BD_TO_GLOBAL">Export (BD -&gt; Global)</option>
+            <option value="IMPORT_GLOBAL_TO_BD">Import (Global -&gt; BD)</option>
+        </select>
+        <button onclick="placeOrder()" id="btnPlaceOrder">Confirm Order &amp; Split Invoice</button>
         <div id="invoiceResult" style="font-size:13px; color:#a7f3d0; margin-bottom:10px;"></div>
     </div>
 </div>
@@ -112,7 +123,7 @@
         <input type="email" id="regEmail" placeholder="Email Address">
         <input type="password" id="regPass" placeholder="Password">
         <select id="regRole">
-            <option value="supplier">Supplier (Dead-Stock Seller)</option>
+            <option value="supplier">Supplier (Masked Seller)</option>
             <option value="buyer">Buyer (Wholesale Buyer)</option>
         </select>
         <button onclick="registerUser()" id="btnReg">Create New Account</button>
@@ -121,15 +132,19 @@
     </div>
 
     <div class="card">
-        <h2 id="sUploadTitle">2. Upload Dead-Stock Lot (With Photo)</h2>
+        <h2 id="sUploadTitle">2. Upload Stock Lot (Masked Identity)</h2>
         <input type="text" id="lotTitle" placeholder="Product Title (e.g. 5000 Cotton T-Shirts)">
         <input type="text" id="lotCat" placeholder="Category (e.g. Apparel / RMG)">
         <input type="number" id="lotQty" placeholder="Total Quantity (Pieces)">
         <input type="number" id="lotPrice" placeholder="Price Per Unit ($ USD)">
         <select id="lotCond">
-            <option value="deadstock">Dead-Stock</option>
+            <option value="deadstock">Dead-Stock (15% Fee)</option>
             <option value="excess">Excess Inventory</option>
             <option value="surplus">Factory Surplus</option>
+            <option value="Brand New (Ready Stock)">Brand New (Ready Stock)</option>
+            <option value="Custom Manufacturing (Made-to-Order)">Custom Manufacturing (Made-to-Order)</option>
+            <option value="Fabrics & Yarn (New Roll)">Fabrics &amp; Yarn (New Roll)</option>
+            <option value="Home Textile & Accessories">Home Textile &amp; Accessories</option>
         </select>
         <label style="font-size:12px; color:#94a3b8; display:block; margin-bottom:4px;">Product Photo (Optional):</label>
         <input type="file" id="lotImage" accept="image/*">
@@ -139,21 +154,70 @@
 
 <div id="sec-admin" class="section">
     <div class="card">
-        <h2 id="aDeskTitle">1. Admin Deal Desk & Split Invoice (VAT)</h2>
-        <button style="background:#334155;" onclick="loadAdminOrders()" id="btnAdminRefresh">Refresh Orders & Commissions</button>
+        <h2 id="aDeskTitle">1. Admin Deal Desk &amp; Split Invoice (VAT)</h2>
+        <button style="background:#334155;" onclick="loadAdminOrders()" id="btnAdminRefresh">Refresh Orders &amp; Commissions</button>
         <button style="background:#059669;" onclick="downloadBackup()" id="btnBackup">💾 Export Full Database Backup (JSON)</button>
         <div id="adminOrdersList">Loading...</div>
     </div>
 
     <div class="card">
-        <h2 id="aGpsTitle">2. Blind Shipping Label & GPS Pin-Drop</h2>
+        <h2 id="aGpsTitle">2. Blind Shipping Label &amp; GPS Pin-Drop</h2>
         <input type="number" id="gpsOrderId" placeholder="Order ID (e.g. 1)">
         <input type="text" id="gpsLat" placeholder="Latitude (e.g. 23.4607)">
         <input type="text" id="gpsLng" placeholder="Longitude (e.g. 91.1809)">
-        <button onclick="updateGPS()" id="btnGps">📍 Lock GPS Pin-Drop & Ship</button>
+        <button onclick="updateGPS()" id="btnGps">📍 Lock GPS Pin-Drop &amp; Ship</button>
         <button style="background:#8b5cf6;" onclick="downloadBlindLabel()" id="btnPdf">📄 Download Blind Shipping Label (PDF)</button>
     </div>
 </div>
+
+<section class="card" style="margin-top:20px;">
+    <h2>Private Admin Support Chat (Double-Blind Safe)</h2>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:8px;">
+        <input id="supOrderId" type="number" placeholder="Order ID (e.g. 1)" value="1">
+        <select id="supChannel">
+            <option value="BUYER_ADMIN">BUYER_ADMIN</option>
+            <option value="SUPPLIER_ADMIN">SUPPLIER_ADMIN</option>
+        </select>
+        <select id="supRole">
+            <option value="BUYER">BUYER</option>
+            <option value="SUPPLIER">SUPPLIER</option>
+            <option value="ADMIN">ADMIN</option>
+        </select>
+    </div>
+    <input id="supMessage" type="text" placeholder="Write private message to Admin...">
+    <div style="display:flex; gap:8px;">
+        <button type="button" onclick="sendSupportMsg()">Send Private Message</button>
+        <button type="button" style="background:#334155;" onclick="loadSupportMsgs()">Refresh Chat</button>
+    </div>
+    <div id="supChatLog" class="chat-box" style="height:100px;">No messages yet.</div>
+
+    <h2 style="margin-top:16px;">Post-Order Verified Review (Contact Info Auto-Masked)</h2>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
+        <input id="revOrderId" type="number" placeholder="Order ID" value="1">
+        <select id="revRole">
+            <option value="BUYER">BUYER</option>
+            <option value="SUPPLIER">SUPPLIER</option>
+        </select>
+        <input id="revTarget" type="text" placeholder="Target Code (e.g. SUP-7231)" value="SUP-7231">
+        <select id="revRating">
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="2">2 Stars</option>
+            <option value="1">1 Star</option>
+        </select>
+    </div>
+    <input id="revComment" type="text" placeholder="Write post-order review comment...">
+    <button type="button" style="background:#16a34a;" onclick="submitOrderReview()">Submit Verified Review</button>
+    <div id="revStatus" style="font-size:13px; color:#38bdf8;"></div>
+</section>
+
+<footer style="text-align:center; padding:18px 12px; font-size:13px; color:#94a3b8; border-top:1px solid #334155; margin-top:20px;">
+    <a href="/legal.html#privacy" style="color:#38bdf8; margin:0 8px;">Privacy Policy</a> |
+    <a href="/legal.html#terms" style="color:#38bdf8; margin:0 8px;">Terms of Service</a> |
+    <a href="/legal.html#refund" style="color:#38bdf8; margin:0 8px;">Refund &amp; Escrow Policy</a> |
+    <a href="/legal.html#non-circumvention" style="color:#38bdf8; margin:0 8px;">Non-Circumvention</a>
+</footer>
 
 <script>
     const socket = io();
@@ -161,12 +225,13 @@
     let lastOrderId = 1;
     let currentLang = 'en';
     let currentCurr = 'USD';
-    const USD_TO_BDT = 120;
+    const USD_TO_BDT = 122;
 
     const i18n = {
         en: {
-            subtitle: 'Autonomous Double-Blind Dead-Stock Liquidation Marketplace',
-            m1: 'Active Stock Lots', m2: 'Total Inventory Value', m3: 'Escrow Deal Volume', m4: 'Platform Revenue (10% Fee)',
+            subtitle: 'Double-Blind Apparel, Textile & Dead-Stock Trade Marketplace',
+            m1: 'Active Stock Lots', m2: 'Total Inventory Value', m3: 'Escrow Deal Volume',
+            m4: 'Platform Revenue (15% Dead-Stock / 8%+8% New)',
             tabBuyer: '🛒 Buyer Marketplace', tabSupplier: '🏭 Supplier Portal', tabAdmin: '🛡️ Admin Deal Desk',
             bMarketTitle: '1. Live Stock-Lot Marketplace (Masked Identity)', btnRefresh: 'Refresh Marketplace',
             bChatTitle: '2. Button-Only Negotiation Chat (Zero Contact Leak)',
@@ -175,15 +240,16 @@
             chatBtn3: '💰 Request 5% Bulk Discount', chatBtn4: '🔒 Confirm Escrow Order',
             bOrderTitle: '3. Confirm Order & Escrow Payment', btnPlaceOrder: 'Confirm Order & Split Invoice',
             sAuthTitle: '1. Supplier / Factory Account', btnReg: 'Create New Account', btnLogin: 'Login',
-            sUploadTitle: '2. Upload Dead-Stock Lot (With Photo)', btnUpload: 'Publish Stock Lot Live',
+            sUploadTitle: '2. Upload Stock Lot (Masked Identity)', btnUpload: 'Publish Stock Lot Live',
             aDeskTitle: '1. Admin Deal Desk & Split Invoice (VAT)', btnAdminRefresh: 'Refresh Orders & Commissions',
             btnBackup: '💾 Export Full Database Backup (JSON)',
             aGpsTitle: '2. Blind Shipping Label & GPS Pin-Drop', btnGps: '📍 Lock GPS Pin-Drop & Ship',
             btnPdf: '📄 Download Blind Shipping Label (PDF)', masked: 'Identity Masked', qty: 'Qty', unit: 'unit'
         },
         bn: {
-            subtitle: 'ডাবল-ব্লাইন্ড ডেড-স্টক ও স্টক-লট লিকুইডেশন মার্কেটপ্লেস',
-            m1: 'সক্রিয় স্টক লট', m2: 'মোট পণ্যের বাজারমূল্য', m3: 'মোট এসক্রো লেনদেন', m4: 'প্ল্যাটফর্ম কমিশন আয় (১০%)',
+            subtitle: 'ডাবল-ব্লাইন্ড অ্যাপারেল, টেক্সটাইল ও ডেড-স্টক ট্রেড মার্কেটপ্লেস',
+            m1: 'সক্রিয় স্টক লট', m2: 'মোট পণ্যের বাজারমূল্য', m3: 'মোট এসক্রো লেনদেন',
+            m4: 'প্ল্যাটফর্ম কমিশন (ডেড-স্টক ১৫% / নতুন ৮%+৮%)',
             tabBuyer: '🛒 বায়ার মার্কেটপ্লেস (Buyer)', tabSupplier: '🏭 সাপ্লায়ার পোর্টাল (Supplier)', tabAdmin: '🛡️ অ্যাডমিন ডিল ডেস্ক (Admin)',
             bMarketTitle: '১. লাইভ স্টক-লট মার্কেটপ্লেস (পরিচয় গোপন)', btnRefresh: 'তালিকা রিফ্রেশ করুন',
             bChatTitle: '২. নিরাপদ বাটন-অনলি চ্যাট (ফোন নম্বর ব্লকড)',
@@ -192,7 +258,7 @@
             chatBtn3: '💰 ৫% পাইকারি ছাড় চাই (5% Discount)', chatBtn4: '🔒 এসক্রো অর্ডার কনফার্ম (Confirm Order)',
             bOrderTitle: '৩. অর্ডার কনফার্ম ও পেমেন্ট (Escrow)', btnPlaceOrder: 'অর্ডার কনফার্ম করুন',
             sAuthTitle: '১. সাপ্লায়ার / কারখানা অ্যাকাউন্ট', btnReg: 'নতুন অ্যাকাউন্ট খুলুন', btnLogin: 'লগইন করুন',
-            sUploadTitle: '২. ছবিসহ অবিক্রিত স্টক-লট আপলোড', btnUpload: 'পণ্য মার্কেটপ্লেসে যুক্ত করুন',
+            sUploadTitle: '২. ছবিসহ স্টক-লট আপলোড (পরিচয় গোপন)', btnUpload: 'পণ্য মার্কেটপ্লেসে যুক্ত করুন',
             aDeskTitle: '১. অ্যাডমিন ডিল ডেস্ক ও স্প্লিট ইনভয়েস (VAT)', btnAdminRefresh: 'সব অর্ডার ও কমিশন দেখুন',
             btnBackup: '💾 সম্পূর্ণ ডাটাবেজ ব্যাকআপ ডাউনলোড (JSON)',
             aGpsTitle: '২. ব্লাইন্ড শিপিং লেবেল ও GPS পিন-ড্রপ', btnGps: '📍 GPS পিন-ড্রপ লক ও শিপমেন্ট চালু',
@@ -337,11 +403,11 @@
         const container = document.getElementById('lotsContainer');
         const t = i18n[currentLang];
         const placeholderImg = 'https://placehold.co';
-        if (lots.length) {
+        if (Array.isArray(lots) && lots.length) {
             container.innerHTML = lots.map(function(l) {
                 const imgSrc = l.image_url ? l.image_url : placeholderImg;
                 return '<div class="lot-item"><img class="lot-img" src="' + imgSrc + '"><div><strong>#' + l.lot_id + ' - ' + l.title + '</strong><br>' +
-                       '<small>Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small></div></div>';
+                       '<small>Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + (l.stock_condition || '') + ' | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small></div></div>';
             }).join('');
         } else {
             container.innerHTML = '<p style="font-size:13px; color:#94a3b8;">No stock lots yet. Upload from Supplier Portal.</p>';
@@ -364,63 +430,120 @@
     });
 
     async function placeOrder() {
+        const lot_id = Number(document.getElementById('orderLotId').value);
+        const quantity = Number(document.getElementById('orderQty').value);
+        const price_per_unit = Number(document.getElementById('orderUnitPrice').value);
+        const trade_direction = document.getElementById('tradeDirection').value;
+        const buyer_id = currentUser ? currentUser.id : 1;
+
         const res = await fetch('/api/orders', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                lot_id: document.getElementById('orderLotId').value,
-                buyer_id: currentUser ? currentUser.id : 1,
-                quantity: document.getElementById('orderQty').value,
-                price_per_unit: document.getElementById('orderUnitPrice').value
-            })
+            body: JSON.stringify({ lot_id, buyer_id, quantity, price_per_unit, trade_direction })
         });
         const data = await res.json();
-        if (data.invoice) {
-            lastOrderId = data.orderId;
-            document.getElementById('invoiceResult').innerHTML =
-                'Order #' + data.orderId + ' Confirmed!<br>' +
-                'Total: ' + formatMoney(data.invoice.totalAmount) + ' | Fee (10%): ' + formatMoney(data.invoice.platformFee) +
-                ' | VAT (5%): ' + formatMoney(data.invoice.vatAmount) + ' | Payout: ' + formatMoney(data.invoice.supplierPayout);
+        const box = document.getElementById('invoiceResult');
+        if (res.ok) {
+            lastOrderId = data.orderId || 1;
+            box.innerText = data.message + ' [' + data.pricingRule + '] Total: ' + formatMoney(data.totalAmount) +
+                ' | Platform Fee: ' + formatMoney(data.platformFee) +
+                ' | VAT (5%): ' + formatMoney(data.vatAmount) +
+                ' | Payout: ' + formatMoney(data.supplierPayout);
+            showAlert(data.message);
             loadStats();
+        } else {
+            box.innerText = data.error || 'Order failed';
+            showAlert(data.error || 'Order failed');
         }
-        showAlert(data.message || data.error);
     }
 
     async function loadAdminOrders() {
         const res = await fetch('/api/orders');
         const orders = await res.json();
-        const container = document.getElementById('adminOrdersList');
-        container.innerHTML = orders.length ? orders.map(function(o) {
-            return '<div class="stat-box"><div><strong>Order #' + o.order_id + '</strong> (Lot #' + o.lot_id + ')<br>' +
-                   '<small>Total: ' + formatMoney(o.total_amount) + ' | Fee: ' + formatMoney(o.platform_fee) + ' | VAT: ' + formatMoney(o.vat_amount) + '</small><br>' +
-                   '<small style="color:#38bdf8;">GPS: ' + (o.current_lat ? o.current_lat + ', ' + o.current_lng : 'Pending') + '</small></div>' +
-                   '<span>' + o.status.toUpperCase() + '</span></div>';
-        }).join('') : '<p style="font-size:13px; color:#94a3b8;">No orders yet.</p>';
+        const box = document.getElementById('adminOrdersList');
+        if (Array.isArray(orders) && orders.length) {
+            box.innerHTML = orders.map(function(o) {
+                return '<div class="stat-box"><span>Order #' + o.order_id + ' (' + (o.trade_direction || 'EXPORT_BD_TO_GLOBAL') + ')</span>' +
+                       '<span>' + formatMoney(o.total_amount) + ' | Fee: ' + formatMoney(o.platform_fee) + '</span></div>';
+            }).join('');
+        } else {
+            box.innerHTML = '<p style="font-size:13px; color:#94a3b8;">No orders yet.</p>';
+        }
+    }
+
+    async function downloadBackup() {
+        const res = await fetch('/api/orders');
+        const orders = await res.json();
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), orders: orders }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'katisha_backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
     }
 
     async function updateGPS() {
-        const orderId = document.getElementById('gpsOrderId').value || lastOrderId;
+        const orderId = Number(document.getElementById('gpsOrderId').value || lastOrderId);
+        const lat = document.getElementById('gpsLat').value;
+        const lng = document.getElementById('gpsLng').value;
         const res = await fetch('/api/orders/gps', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                orderId: orderId,
-                lat: document.getElementById('gpsLat').value || '23.4607',
-                lng: document.getElementById('gpsLng').value || '91.1809'
-            })
+            body: JSON.stringify({ orderId, lat, lng })
         });
         const data = await res.json();
         showAlert(data.message || data.error);
-        loadAdminOrders();
     }
 
     function downloadBlindLabel() {
-        const id = document.getElementById('gpsOrderId').value || lastOrderId;
-        window.open('/api/shipping/label/' + id, '_blank');
+        const orderId = Number(document.getElementById('gpsOrderId').value || lastOrderId);
+        window.open('/api/shipping/label/' + orderId, '_blank');
     }
 
-    function downloadBackup() {
-        window.open('/api/admin/backup', '_blank');
+    async function sendSupportMsg() {
+        const order_id = Number(document.getElementById('supOrderId').value);
+        const channel = document.getElementById('supChannel').value;
+        const sender_role = document.getElementById('supRole').value;
+        const message = document.getElementById('supMessage').value.trim();
+        if (!message) return;
+        await fetch('/api/support-chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_id, channel, sender_role, message })
+        });
+        document.getElementById('supMessage').value = '';
+        loadSupportMsgs();
+    }
+
+    async function loadSupportMsgs() {
+        const orderId = Number(document.getElementById('supOrderId').value);
+        const channel = document.getElementById('supChannel').value;
+        const res = await fetch('/api/support-chat/' + orderId + '/' + channel);
+        const rows = await res.json();
+        const box = document.getElementById('supChatLog');
+        box.innerHTML = Array.isArray(rows) && rows.length
+            ? rows.map(function(r) {
+                return '<div class="msg"><strong>' + r.sender_role + ':</strong> ' + String(r.message).replace(/</g, '&lt;') + '</div>';
+            }).join('')
+            : 'No messages yet.';
+    }
+
+    async function submitOrderReview() {
+        const payload = {
+            order_id: Number(document.getElementById('revOrderId').value),
+            reviewer_role: document.getElementById('revRole').value,
+            target_code: document.getElementById('revTarget').value.trim(),
+            rating: Number(document.getElementById('revRating').value),
+            comment: document.getElementById('revComment').value.trim()
+        };
+        const res = await fetch('/api/reviews', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        document.getElementById('revStatus').innerText = data.message || data.error || 'Done';
     }
 
     loadLots();
