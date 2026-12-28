@@ -478,8 +478,6 @@ app.post("/api/support-chat", async (req, res) => {
     ) {
       return res.status(400).json({ error: "Invalid support message data" });
     }
-    }
-
     await pool.query(
       "INSERT INTO admin_support_messages (order_id, channel, sender_role, message) VALUES (?, ?, ?, ?)",
       [order_id, channel, sender_role, message]
