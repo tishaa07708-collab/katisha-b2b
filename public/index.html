@@ -289,6 +289,59 @@
         transform: scale(1.03);
         filter: brightness(1.12);
     }
+        /* Step 1, Step 2, Step 3 বাটন রঙিন করার স্টাইল */
+    button[onclick*="step"],
+    button[onclick*="Step"],
+    .step-btn,
+    .step-tab,
+    .sub-tab {
+        color: #ffffff !important;
+        font-weight: 800 !important;
+        border: 2px solid rgba(255, 255, 255, 0.7) !important;
+        border-radius: 10px !important;
+        padding: 10px 16px !important;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* Step 1: Browse & Order (উজ্জ্বল নীল-সায়ান) */
+    button[onclick*="step"]:nth-of-type(1),
+    button[onclick*="Step"]:nth-of-type(1),
+    .step-btn:nth-child(1),
+    .step-tab:nth-child(1),
+    .sub-tab:nth-child(1) {
+        background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%) !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Step 2: Button Chat & Admin Help (উজ্জ্বল বেগুনি-ম্যাজেন্টা) */
+    button[onclick*="step"]:nth-of-type(2),
+    button[onclick*="Step"]:nth-of-type(2),
+    .step-btn:nth-child(2),
+    .step-tab:nth-child(2),
+    .sub-tab:nth-child(2) {
+        background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%) !important;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+    }
+
+    /* Step 3: Post-Order Review (উজ্জ্বল কমলা-সোনালি) */
+    button[onclick*="step"]:nth-of-type(3),
+    button[onclick*="Step"]:nth-of-type(3),
+    .step-btn:nth-child(3),
+    .step-tab:nth-child(3),
+    .sub-tab:nth-child(3) {
+        background: linear-gradient(135deg, #ea580c 0%, #f59e0b 100%) !important;
+        box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    }
+
+    button[onclick*="step"]:hover,
+    button[onclick*="Step"]:hover,
+    .step-btn:hover,
+    .step-tab:hover,
+    .sub-tab:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.1);
+    }
     </style>
 </head>
 <body>
