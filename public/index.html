@@ -705,11 +705,15 @@
         loadLots();
         loadStats();
     }
-const lotBadge = '<div class="lot-img" style="display:flex;align-items:center;justify-content:center;background:#0b1f3a;color:#34d399;font-size:11px;font-weight:800;">LOT</div>';
-                const imgHtml = l.image_url
-                    ? '<img class="lot-img" src="' + l.image_url + '" onerror="this.outerHTML=this.getAttribute(\'data-fallback\')" data-fallback=\'' + lotBadge + '\'>'
-                    : lotBadge;
-                return '<div class="lot-item">' + imgHtml + '<div>' +
+
+function handleLotImgError(img) {
+        const badge = document.createElement('div');
+        badge.className = 'lot-img';
+        badge.style.cssText = 'display:flex;align-items:center;justify-content:center;background:#0b1f3a;color:#34d399;font-size:11px;font-weight:800;';
+        badge.textContent = 'LOT';
+        img.replaceWith(badge);
+    }
+
     async function loadLots() {
         const res = await fetch('/api/products');
         const lots = await res.json();
@@ -717,7 +721,10 @@ const lotBadge = '<div class="lot-img" style="display:flex;align-items:center;ju
         const t = i18n[currentLang];
         if (Array.isArray(lots) && lots.length) {
             container.innerHTML = lots.map(function(l) {
-               
+                const imgHtml = l.image_url
+                    ? '<img class="lot-img" src="' + l.image_url + '" onerror="handleLotImgError(this)">'
+                    : '<div class="lot-img" style="display:flex;align-items:center;justify-content:center;background:#0b1f3a;color:#34d399;font-size:11px;font-weight:800;">LOT</div>';
+                return '<div class="lot-item">' + imgHtml + '<div>' +
                        '<strong>#' + l.lot_id + ' - ' + l.title + '</strong><br>' +
                        '<small style="color:#475569;">Seller: ' + l.virtual_code + ' (' + t.masked + ') | ' + (l.stock_condition || '') + ' | ' + t.qty + ': ' + l.total_quantity + ' | ' + formatMoney(l.price_per_unit) + '/' + t.unit + '</small><br>' +
                        '<button type="button" class="btn-pick" onclick="selectLotForOrder(' + Number(l.lot_id) + ', ' + Number(l.total_quantity) + ', ' + Number(l.price_per_unit) + ')">' + t.pick + '</button>' +
@@ -727,7 +734,6 @@ const lotBadge = '<div class="lot-img" style="display:flex;align-items:center;ju
             container.innerHTML = '<p style="font-size:13px; color:#475569;">No stock lots yet. Upload from Supplier Portal.</p>';
         }
     }
-
     function sendButton(action) {
         socket.emit('join_lot', 1);
         const senderId = currentUser ? currentUser.id : 1;
