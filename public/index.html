@@ -255,6 +255,40 @@
             margin-top: 10px;
         }
         footer a { color: var(--cobalt); font-weight: 700; text-decoration: none; margin: 0 8px; }
+   @keyframes selectLotPulse {
+        0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+            filter: brightness(1);
+        }
+        50% {
+            transform: scale(1.04);
+            box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+            filter: brightness(1.18);
+        }
+    }
+
+    .btn-pick {
+        background: linear-gradient(135deg, #059669 0%, #0ea5e9 100%) !important;
+        color: #ffffff !important;
+        border: 2px solid #a7f3d0 !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.3px;
+        padding: 7px 14px !important;
+        border-radius: 8px !important;
+        cursor: pointer;
+        animation: selectLotPulse 1.4s ease-in-out infinite;
+    }
+
+    .btn-pick::before {
+        content: "👉 ";
+    }
+
+    .btn-pick:hover {
+        animation: none;
+        transform: scale(1.03);
+        filter: brightness(1.12);
+    }
     </style>
 </head>
 <body>
@@ -581,7 +615,19 @@
         showAlert('Lot #' + lotId + ' selected — review quantity & click Confirm Order.');
         document.getElementById('orderCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-
+document.addEventListener('input', async function (e) {
+        if (!e.target || e.target.id !== 'orderLotId') return;
+        const typedId = Number(e.target.value);
+        if (!typedId) return;
+        const res = await fetch('/api/products');
+        const lots = await res.json();
+        const found = Array.isArray(lots)
+            ? lots.find(function (l) { return Number(l.lot_id) === typedId; })
+            : null;
+        if (found) {
+            selectLotForOrder(Number(found.lot_id), Number(found.total_quantity), Number(found.price_per_unit));
+        }
+    });
     function toggleAuthCard() {
         const card = document.getElementById('authCard');
         card.style.display = card.style.display === 'none' ? 'block' : 'none';
