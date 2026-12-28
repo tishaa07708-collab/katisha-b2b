@@ -203,13 +203,14 @@ app.get("/api/admin/backup", async (req, res) => {
 
 app.post("/api/auth/register", async (req, res) => {
   const { name, email, password, role, company_name } = req.body;
+    const safeRole = role === "supplier" ? "supplier" : "buyer";
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
     const [result] = await pool.query(
       "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
-      [name, email, hashedPassword, role],
+      [name, email, hashedPassword, safeRole],
     );
-    if (role === "supplier") {
+    if (safeRole === "supplier") {
       const virtualCode = "SUP-" + Math.floor(1000 + Math.random() * 9000);
       await pool.query(
         "INSERT INTO suppliers (user_id, company_name, virtual_code) VALUES (?, ?, ?)",
@@ -374,25 +375,30 @@ app.post("/api/orders", async (req, res) => {
     const lot_id = Number(req.body.lot_id);
     const buyer_id = Number(req.body.buyer_id || 1);
     const quantity = Number(req.body.quantity);
-    const unit_price = Number(req.body.price_per_unit || req.body.unit_price);
+  
     const allowedDirections = ["EXPORT_BD_TO_GLOBAL", "IMPORT_GLOBAL_TO_BD"];
     const tradeDirection = allowedDirections.includes(req.body.trade_direction)
       ? req.body.trade_direction
       : "EXPORT_BD_TO_GLOBAL";
 
-    if (!lot_id || quantity <= 0 || unit_price <= 0) {
-      return res.status(400).json({ error: "Valid lot_id, quantity, and unit_price required" });
+    if (!lot_id || !quantity || quantity <= 0) {
+      return res.status(400).json({ error: "Valid lot_id and quantity required" });
     }
 
     const [[lot]] = await pool.query(
-      "SELECT stock_condition FROM product_lots WHERE lot_id = ?",
+      "SELECT stock_condition, price_per_unit FROM product_lots WHERE lot_id = ?",
       [lot_id]
     );
     if (!lot) {
       return res.status(404).json({ error: "Stock lot not found" });
     }
 
-    const totalAmount = +(quantity * unit_price).toFixed(2);
+    const serverUnitPrice = Number(lot.price_per_unit);
+    if (serverUnitPrice <= 0) {
+      return res.status(400).json({ error: "Invalid lot price" });
+    }
+
+    const totalAmount = +(quantity * serverUnitPrice).toFixed(2);
     const isDeadStock = String(lot.stock_condition || "").toLowerCase().includes("dead");
 
     const supplierFeeRate = isDeadStock ? 0.15 : 0.08;
@@ -457,15 +463,21 @@ app.post("/api/support-chat", async (req, res) => {
     const order_id = Number(req.body.order_id);
     const channel = String(req.body.channel || "");
     const sender_role = String(req.body.sender_role || "");
-    const message = String(req.body.message || "").trim();
+   const message = maskContactInfo(req.body.message);
+    const roleMatchesChannel =
+      sender_role === "ADMIN" ||
+      (sender_role === "BUYER" && channel === "BUYER_ADMIN") ||
+      (sender_role === "SUPPLIER" && channel === "SUPPLIER_ADMIN");
 
     if (
       !order_id ||
       !["BUYER_ADMIN", "SUPPLIER_ADMIN"].includes(channel) ||
       !["BUYER", "SUPPLIER", "ADMIN"].includes(sender_role) ||
+      !roleMatchesChannel ||
       !message
     ) {
       return res.status(400).json({ error: "Invalid support message data" });
+    }
     }
 
     await pool.query(
